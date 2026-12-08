@@ -45,13 +45,7 @@ h1{font-size:1.55rem; line-height:1.45; margin:0 0 4px; font-weight:700}
 .score .num span{font-size:.85rem; color:var(--muted); margin-top:4px}
 .badge{display:inline-block; margin:6px 0 14px; padding:4px 14px; border-radius:999px; background:#e6f4ec; color:var(--ok); font-weight:700; font-size:.95rem}
 .msg{margin:0 0 4px; font-size:1.08rem; line-height:1.7}
-.msg-en{margin:0 0 16px; font-size:.92rem; color:var(--muted); direction:ltr; font-family:"Segoe UI",system-ui,sans-serif; line-height:1.5}
-form{display:flex; gap:8px; margin:0 0 4px}
-input{flex:1; min-width:0; font:inherit; font-size:1rem; padding:10px 12px; border:1px solid var(--line); border-radius:8px; color:var(--ink)}
-input:focus-visible,button:focus-visible{outline:2px solid var(--bright); outline-offset:2px}
-button{font:inherit; font-weight:700; padding:10px 16px; border:0; border-radius:8px; background:var(--accent); color:#fff; cursor:pointer}
-button:hover{background:#095c94}
-.hello{min-height:1.8em; margin:8px 0 0; font-weight:700; color:var(--accent); font-size:1.15rem}
+.msg-en{margin:0 0 4px; font-size:.92rem; color:var(--muted); direction:ltr; font-family:"Segoe UI",system-ui,sans-serif; line-height:1.5}
 .sign{margin-top:18px; padding-top:16px; border-top:1px solid var(--line)}
 .sign .name{font-size:1.3rem; font-weight:700; margin:0}
 .sign .name-en{margin:0; color:var(--accent); font-weight:600; direction:ltr; font-family:"Segoe UI",system-ui,sans-serif}
@@ -83,11 +77,6 @@ canvas{position:fixed; inset:0; pointer-events:none; width:100%; height:100%}
     <p class="msg">وقوفك أمام زملائك وكلامك بثقة مهارة بتلازمك بكل مكان. بالتوفيق بكل خطوة جاية.</p>
     <p class="msg-en">Standing in front of your classmates and speaking with confidence is a skill you will use everywhere. Best of luck.</p>
 
-    <form id="f" autocomplete="off">
-      <input id="n" type="text" maxlength="40" placeholder="اكتب اسمك (اختياري)" aria-label="اسمك">
-      <button type="submit">تم</button>
-    </form>
-    <p class="hello" id="hello" aria-live="polite"></p>
 
     <div class="sign">
       <p class="name">محمد الغويري</p>
@@ -117,12 +106,6 @@ canvas{position:fixed; inset:0; pointer-events:none; width:100%; height:100%}
       if (step >= half){ clearInterval(t); setTimeout(show, 150); }
     }, 70);
   }
-
-  document.getElementById("f").addEventListener("submit", function(e){
-    e.preventDefault();
-    var v = document.getElementById("n").value.trim();
-    document.getElementById("hello").textContent = v ? "أحسنت يا " + v : "";
-  });
 
   function confetti(){
     var c = document.getElementById("fx"), x = c.getContext("2d");
