@@ -43,6 +43,7 @@ def build(test=False):
     fonts = "".join('@font-face{font-family:"%s";font-weight:%s;font-style:normal;font-display:swap;src:url(data:font/woff2;base64,%s) format("woff2")}\n' % (f, w, b64("assets/fonts/" + n)) for f, w, n in FONTS)
     css = fonts + rd("src/lab.css").replace("@@BACKDROP@@", "data:image/jpeg;base64," + b64("assets/backdrop.jpg"))
     out = rd("src/template.html").replace("/*@@CSS@@*/", css)
+    out = out.replace("@@MOTORLAB@@", rd("src/motorlab/motorlab.bundle.js").replace("</script", "<\\/script"))
     out = out.replace("@@VERSION@@", version).replace("@@DATE@@", datetime.date.today().isoformat()).replace("//@@JS@@", js.replace("@@VERSION@@", version))
     if test: out = out.replace("(function(){\n", "(function(){ window.__X=function(n){return eval(n)};\n", 1)
     dst = os.path.join(ROOT, "build/test.html" if test else "index.html")

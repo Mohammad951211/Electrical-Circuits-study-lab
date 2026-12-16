@@ -143,6 +143,7 @@ function footLink(){ var a = document.getElementById("fbLink"); if (a){ a.href =
 function track(path, title, isEvent){ try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: path, title: title, event: !!isEvent }); } catch (e) {} }
 var LASTVIEW = "";
 function render(){
+  if (S.page !== "study" || S.tab !== "lab") mlabOff();
   $("nav").innerHTML = NAV.map(function(n){ return '<button class="nv" data-a="go" data-v="' + n[0] + '" aria-current="' + (S.page === n[0]) + '">' + n[1] + "</button>"; }).join("");
   $("who").innerHTML = STORE.name ? esc2(STORE.name) + (STORE.sid ? '<small class="sid">ID ' + esc2(STORE.sid) + "</small>" : "") + ' <button class="linkb" data-a="editid">Edit</button>' : '<button class="linkb" data-a="editid">Enter your name</button>';
   ({ dash: pDash, study: pStudy, practice: pPractice, quiz: pQuiz, progress: pProgress, sheet: pSheet })[S.page]();
@@ -196,7 +197,7 @@ function pDash(){
   h += '<section class="card trace"><div class="trace-top"><h1>' + (STORE.name ? "Hello, " + esc2(STORE.name.split(" ")[0]) : "Dashboard") + '</h1><div class="read"><b>' + s.seen + "</b> of " + s.total + " questions seen</div></div>" + trace(f, s.seen + " of " + s.total + " questions seen") + "</section>";
   h += '<div class="stats">' + stat(s.n, "Answers given") + stat(s.acc == null ? "–" : s.acc + "%", "Accuracy") + stat(streak(), "Day streak") + stat(CHAPTER_IDS.length, "Chapters") + "</div>";
   h += '<div class="row exhead"><h2 class="sh">Chapters</h2><button class="btn sm" data-a="goexam">Take an exam</button></div><div class="chgrid">' + CHAPTER_IDS.map(function(c){ var x = chStats(c); return '<section class="card chc">' + ring(x.acc, "Accuracy " + (x.acc == null ? "none" : x.acc + "%")) + "<div><h3>" + chL(c) + "</h3><p>" + CHAPTERS[c].title + '</p><p class="mut">' + x.seen + " of " + x.total + " questions seen</p>" + bar(Math.round(100 * x.seen / x.total)) +
-    '<div class="row">' + MTABS.map(function(t, k){ return '<button class="btn sm' + (k ? " ghost" : "") + '" data-a="study" data-v="' + c + '" data-t="' + t[0] + '">' + t[1] + "</button>"; }).join("") + '</div></div></section>'; }).join("") + "</div>";
+    '<div class="row">' + tabsFor(c).map(function(t, k){ return '<button class="btn sm' + (k ? " ghost" : "") + '" data-a="study" data-v="' + c + '" data-t="' + t[0] + '">' + t[1] + "</button>"; }).join("") + '</div></div></section>'; }).join("") + "</div>";
   h += '<div class="grid2"><section class="card"><h2 class="sh">Needs work</h2>' + (w.length ? w.map(function(x){ return '<div class="wk"><span><b>' + x.topic + "</b> · " + chL(x.ch) + '</span><span>' + x.acc + '%</span><button class="btn sm ghost" data-a="praction" data-v="' + x.ch + "|" + x.topic + '">Practise</button></div>'; }).join("") : '<p class="mut">Topics below 70% appear here after a few answers.</p>') + '</section><section class="card"><h2 class="sh">Badges</h2><div class="badges">' + badges().map(function(b){ return '<div class="bdg ' + (b[2] ? "on" : "") + '" title="' + b[1] + '"><b>' + b[0] + "</b><span>" + b[1] + "</span></div>"; }).join("") + "</div></section></div>";
   $("page").innerHTML = h;
 }
@@ -204,19 +205,33 @@ function stat(v, l){ return '<div class="stat"><b>' + v + "</b><span>" + l + "</
 
 // ---------- study ----------
 var MTABS = [["study", "Study"], ["practice", "Practice"], ["quiz", "Quiz"]];
+var MLAB = null;
+function tabsFor(c){ return c === "M" ? MTABS.concat([["lab", "Motor Lab"]]) : MTABS; }
+function mlabOff(){ if (MLAB){ try { MLAB.dispose(); } catch (e) {} MLAB = null; } }
 var VIEWS = [["learn", "Explanation"], ["watch", "Watch"], ["calc", "Calculator"]];
 function tpcs(){ return LESSONS[S.ch].map(function(l){ return l.t; }); }
 function curTopic(){ return S.ti < 0 ? "all" : tpcs()[S.ti]; }
 function topicCount(c, t){ return POOL[c].filter(function(d){ return d.topic === t; }).length; }
 function pStudy0(){
+  mlabOff(); if (S.tab === "lab" && S.ch !== "M") S.tab = "study";
   var tp = tpcs(); if (S.ti >= tp.length) S.ti = -1;
   WHOST = null; CHOST = null; EXHOST = null;
   $("page").innerHTML = '<div class="chead"><div><div class="lbl">' + chL(S.ch) + '</div><h1 class="ph">' + CHAPTERS[S.ch].title + '</h1></div><div class="row"><button class="btn ghost" data-a="sheet" data-v="' + S.ch + '">Formula sheet</button><button class="btn ghost" data-a="fx">Calculator</button></div></div>' +
-    '<nav class="tabs main" role="tablist" aria-label="Chapter sections">' + MTABS.map(function(t){ return '<button class="tab" role="tab" data-a="mtab" data-v="' + t[0] + '" aria-selected="' + (S.tab === t[0]) + '">' + t[1] + "</button>"; }).join("") + "</nav>" +
+    '<nav class="tabs main" role="tablist" aria-label="Chapter sections">' + tabsFor(S.ch).map(function(t){ return '<button class="tab" role="tab" data-a="mtab" data-v="' + t[0] + '" aria-selected="' + (S.tab === t[0]) + '">' + t[1] + "</button>"; }).join("") + "</nav>" +
     '<div id="ctab" class="ctab"></div>';
   if (S.tab === "study") rLearn();
   else if (S.tab === "practice") rPracticeTab();
+  else if (S.tab === "lab") rMotorLab();
   else rQuizTab();
+}
+function rMotorLab(){
+  $("ctab").innerHTML = '<p class="ml-intro mut">Turn the motor, change the supply voltage and the load, and watch the speed, the current and the power change. Click a part to read about it. Motor types and equations follow Lectures 18 and 19.</p><div class="mlab" id="mlabHost"><p class="mut">Loading the 3D motor...</p></div>';
+  var host = $("mlabHost");
+  function go2(){ if (!host.isConnected) return; mlabOff(); host.innerHTML = ""; try { MLAB = window.MotorLab.mount(host); } catch (e) { host.innerHTML = '<p class="msg">The Motor Lab could not start in this browser.</p>'; } }
+  if (window.MotorLab) { go2(); return; }
+  var src = document.getElementById("motorlab-code");
+  if (!src){ host.innerHTML = '<p class="msg">The Motor Lab is not available in this copy of the site.</p>'; return; }
+  var sc = document.createElement("script"); sc.textContent = src.textContent; document.head.appendChild(sc); go2();
 }
 
   function topicBar(){
@@ -580,7 +595,7 @@ document.addEventListener("click", function(e){
     if (id && !/^[0-9A-Za-z-]{4,20}$/.test(id)){ msg.textContent = "The university ID needs at least 4 letters or digits."; return; }
     if (want && (!n || !id)){ msg.textContent = "To join the class list, enter both your name and your ID, or untick the box."; return; }
     var firstStart = !STORE.welcomed; STORE.name = n; STORE.sid = id; STORE.welcomed = 1; S.editId = false; saveStore(); if (firstStart) track("start", "Start pressed", true);
-    var go1 = function(){ render(); window.scrollTo(0, 0); };
+    var go1 = function(){ if (!openDeep()) render(); window.scrollTo(0, 0); };
     if (want && regReady() && !(STORE.joined && STORE.joined.sid === id)){ b.disabled = true; regSend(n, id).then(go1, function(){ STORE.joined = null; go1(); }); } else go1(); }
   else if (a === "canceledit"){ S.editId = false; render(); }
   else if (a === "joinclass"){
@@ -626,7 +641,11 @@ document.addEventListener("change", function(e){
 });
 // the Calculate tab buttons use data-tool
 document.addEventListener("click", function(e){ var b = e.target.closest("button"); if (b && b.dataset.tool != null && S.page === "study"){ CALC[S.ch] = +b.dataset.tool; rCalc(); } });
-loadStore(); render();
+loadStore();
+// The link circuithub-gju.com/#motor-lab (QR code on the motors slides) opens the Motor Lab tab
+var DEEP = /^#motor-?lab$/i.test(location.hash || "");
+function openDeep(){ if (!DEEP) return false; DEEP = false; S.ti = -1; S.view = "learn"; go("study", "M", "lab", true); return true; }
+if (!(STORE.welcomed && openDeep())) render();
 
 // subscripts: turn R_TH into R with a subscript TH in every rendered page text
 (function(){
