@@ -220,12 +220,44 @@ def calc_checks(pg):
     pg.click('#fxwin [data-fxc="close"]')
     if pg.is_visible("#fxwin"): fails.append("calc did not close")
 
+def motorlab_checks(pg):
+    """Motor Lab tab: only in the motors chapter, no errors, correct numbers, nothing left behind."""
+    errs = []
+    pg.on("pageerror", lambda e: errs.append(str(e)))
+    pg.on("console", lambda m: errs.append(m.text) if m.type == "error" and "WebGL" not in m.text and "GPU stall" not in m.text else None)
+    pg.goto(URL); pg.wait_for_timeout(200); pg.click('[data-a="start"]')
+    tabs = pg.eval_on_selector_all('[data-a="study"][data-v="M"]', "e=>e.map(x=>x.textContent)")
+    if tabs != ["Study", "Practice", "Quiz", "Motor Lab"]: fails.append("motors chapter buttons: %r" % tabs)
+    if "Motor Lab" in pg.eval_on_selector_all('[data-a="study"][data-v="1"]', "e=>e.map(x=>x.textContent)"): fails.append("Motor Lab shown outside the motors chapter")
+    pg.click('[data-a="study"][data-v="M"][data-t="lab"]'); pg.wait_for_timeout(1500)
+    if not pg.query_selector("#ml-vin"): fails.append("Motor Lab did not open"); return
+    if pg.inner_text("#ml-kW") != "156.8" or pg.inner_text("#ml-kI") != "2.08": fails.append("Motor Lab PM at 12 V and 0.1 N.m: %s rad/s, %s A" % (pg.inner_text("#ml-kW"), pg.inner_text("#ml-kI")))
+    pg.fill("#ml-load", "0.5"); pg.dispatch_event("#ml-load", "input")
+    if pg.inner_text("#ml-kRpm") != "0" or "Stall" not in pg.inner_text("#ml-wStall"): fails.append("Motor Lab stall not shown")
+    pg.click('[data-ml="dcType"] button[data-t="series"]'); pg.click("#ml-bNoLoad")
+    if "Danger" not in pg.inner_text("#ml-wRun"): fails.append("series motor run-away warning missing")
+    pg.click('.ml-modes button[data-tab="ac"]'); pg.wait_for_timeout(300)
+    if pg.inner_text("#ml-aNs") != "1500" or pg.inner_text("#ml-aS") != "4.2": fails.append("induction motor: ns %s, slip %s" % (pg.inner_text("#ml-aNs"), pg.inner_text("#ml-aS")))
+    pg.click('[data-ml="acF"] button[data-f="60"]')
+    if pg.inner_text("#ml-aNs") != "1800": fails.append("60 Hz speed")
+    pg.click('.tab[data-v="quiz"]'); pg.wait_for_timeout(200)
+    if pg.query_selector(".mlab") or pg.query_selector(".ml-view"): fails.append("Motor Lab not removed after leaving the tab")
+    pg.click('.tab[data-v="lab"]'); pg.wait_for_timeout(800)
+    pg.click('[data-a="back"]'); pg.wait_for_timeout(200)
+    pg.click('[data-a="go"][data-v="dash"]'); pg.wait_for_timeout(200)
+    if pg.query_selector(".mlab"): fails.append("Motor Lab not removed after going to the chapter list")
+    # deep link from the QR code on the slides
+    pg.goto("about:blank"); pg.goto(URL + "#motor-lab"); pg.wait_for_timeout(1500)
+    if not pg.query_selector("#ml-vin"): fails.append("link #motor-lab did not open the Motor Lab")
+    fails.extend("motor lab page error: " + e for e in errs)
+
 with sync_playwright() as p:
     b = launch(p)
     pg = b.new_page(viewport={"width": 1366, "height": 800}); pg.goto(URL); pg.wait_for_timeout(200)
     print(json.dumps(content_checks(pg)))
     for w, h in [(1366, 800), (390, 844)]: ui_checks(b.new_page(viewport={"width": w, "height": h}), w)
     calc_checks(b.new_page(viewport={"width": 1366, "height": 800}))
+    motorlab_checks(b.new_page(viewport={"width": 1366, "height": 900}))
     axe_checks(b.new_page(viewport={"width": 1366, "height": 800}))
     b.close()
 print("\n".join(fails) if fails else "All checks passed.")

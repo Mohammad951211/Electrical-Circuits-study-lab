@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.19.0 (2026-12-16)
+- New "Motor Lab" tab in the Electric Motors chapter, next to Study, Practice and Quiz. It is a 3D motor that students can turn, cut open and explode, with a name and a note for every part (click a part).
+- DC motor: choose PM, series, shunt or compound. Move the supply voltage and the load torque, or press No load, Half of stall and Hold the shaft. Speed, current, back EMF, power and efficiency update at once, with a graph and a moving operating point. A warning appears for stall and for a series motor with no load.
+- AC induction motor: 50 Hz or 60 Hz, a turning field, slip, and the torque-speed curve with the pull-out torque.
+- The 3D library (three.js 0.160.0) is inside the page, so the site still works offline. It is loaded only when the tab is opened.
+- The link circuithub-gju.com/#motor-lab opens the Motor Lab directly (used by the QR code on the motors slides).
+- Source: `src/motorlab/motorlab.src.js`. After changing it, run `tools/bundle_motorlab.sh` and then `python3 build.py`.
+- Tests: the tab appears only in the motors chapter, the numbers are checked, and the lab is removed when the student leaves the tab.
+
 ## 1.18.0 (2026-11-19)
 - New Exam mode: tick any chapters, choose the number of questions (shared equally between the chapters), optional timer, answers only at the end, and a result for each chapter. Found in the Quiz tab and on the dashboard ("Take an exam").
 
