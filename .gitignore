@@ -1,4 +1,6 @@
 build/
 __pycache__/
 *.png
+!/icon-*.png
+!/og.png
 materials/
