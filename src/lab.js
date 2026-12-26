@@ -266,11 +266,11 @@ function rMotorLab(){
     $("ctab").innerHTML = topicBar() + '<div class="lessons">' + lessonCard(LESSONS[S.ch][S.ti], S.ti) + '</div>' +
       (TOOLS[S.ch] && TOOLS[S.ch].length ? '<details class="card calcwrap"><summary><span>Chapter tools</span><b>Try your own numbers</b></summary><div id="calcbox"></div></details>' : "") + topicFoot();
     var open = null, openX = null;
-    function closeW(){ if (open != null){ var o = $("wp" + open); if (o) o.innerHTML = ""; var ob = document.querySelector('[data-les="' + open + '"]'); if (ob){ ob.setAttribute("aria-expanded", "false"); ob.textContent = "Watch"; } open = null; WHOST = null; } }
+    function closeW(){ if (open != null){ var o = $("wp" + open); if (o) o.innerHTML = ""; var ob = document.querySelector('[data-les="' + open + '"]'); if (ob){ ob.setAttribute("aria-expanded", "false"); ob.textContent = "Watch"; } open = null; WHOST = null; WLIST = null; } }
     function closeX(){ if (openX != null){ var o = $("ep" + openX); if (o) o.innerHTML = ""; var ob = document.querySelector('[data-exb="' + openX + '"]'); if (ob){ ob.setAttribute("aria-expanded", "false"); ob.textContent = "Examples"; } openX = null; EXHOST = null; } }
     $("ctab").querySelectorAll("[data-watch]").forEach(function(b){ b.onclick = function(){
       var i = +b.dataset.les, was = open === i; closeW(); if (was) return;
-      open = i; b.setAttribute("aria-expanded", "true"); b.textContent = "Hide animation"; WHOST = $("wp" + i);
+      open = i; b.setAttribute("aria-expanded", "true"); b.textContent = "Hide animation"; WHOST = $("wp" + i); WLIST = IDEAS[LESSONS[S.ch][i].t].wl || null;
       (WSIM[S.ch] = WSIM[S.ch] || {}).k = +b.dataset.watch; rWatch();
     }; });
     $("ctab").querySelectorAll("[data-exb]").forEach(function(b){ b.onclick = function(){

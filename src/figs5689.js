@@ -15,9 +15,9 @@ function waveFig(o){
   });
   (o.marks || []).forEach(function(m){
     var v = Math.sin(m.deg * Math.PI / 180), px = X(m.deg), py = yc - A * v;
-    s += '<line class="dash" x1="' + rnd(px) + '" y1="' + yc + '" x2="' + rnd(px) + '" y2="' + rnd(py) + '"/><circle cx="' + rnd(px) + '" cy="' + rnd(py) + '" r="3.6" class="mesh"/>' + P.t(px + 5, py + (v > 0 ? -7 : 14), m.lab, "start", "acc");
+    s += '<line class="dash" x1="' + rnd(px) + '" y1="' + yc + '" x2="' + rnd(px) + '" y2="' + rnd(py) + '"/><circle cx="' + rnd(px) + '" cy="' + rnd(py) + '" r="3.6" class="mesh"/>' + P.t(px + (m.deg < 90 ? 7 : 5), py + (m.deg < 90 ? 13 : v > 0 ? -7 : 14), m.lab, "start", "acc");
   });
-  s += P.t(x0 - 4, yc - A + 4, "V_m", "end") + P.t(X(0) + 2, yc + 16, "0", "start") + P.t(X(180), yc + 16, "180°") + P.t(X(360), yc + 16, "360°", "end") + P.t((x0 + x1) / 2, 152, o.T || "ωt (degrees)");
+  s += P.t(x0 - 4, yc - A + 4, o.ym == null ? "V_m" : o.ym, "end") + P.t(x0 - 5, yc + 4, "0", "end") + (o.waves && o.waves[0].ph < 0 ? P.t(X(180) + 3, yc + 14, "180°", "start") : P.t(X(180) - 4, yc + 16, "180°", "end")) + P.t(x1 + 2, yc + 16, "360°", "start") + P.t((x0 + x1) / 2, 152, o.T || "ωt (degrees)");
   return svg(s);
 }
 function nl(s){ return String(s).replace(" = ", " =|"); }

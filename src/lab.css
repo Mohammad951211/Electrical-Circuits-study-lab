@@ -127,7 +127,7 @@ details.try{border-top:1px solid var(--edge);padding:8px 0}details.try:first-of-
 
 /* chapters 5, 6, 8, 9 */
 .ckt .wave{fill:none;stroke:var(--accent);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}.ckt .wave2{fill:none;stroke:#c0392b;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
-.simfig svg .line.l2{stroke:#c0392b}.simfig svg .line.l3{stroke:#14803c}.simfig svg .line.thin{stroke-width:2}
+.simfig svg .line.l2{stroke:#c0392b}.simfig svg .line.l3{stroke:#14803c}.simfig svg .line.thin{stroke-width:2}.simfig svg .line.l5{stroke:#6a3fb0;stroke-width:3}
 .simfig svg .ar.l2{stroke:#c0392b}.simfig svg .arh.l2{fill:#c0392b}.simfig svg .ar.l3{stroke:#14803c}.simfig svg .arh.l3{fill:#14803c}.simfig svg .ar.l4{stroke:#6a3fb0}.simfig svg .arh.l4{fill:#6a3fb0}
 .simfig svg .fillA{fill:#0b6bab22;stroke:none}.simfig svg .plt{stroke:var(--ink);stroke-width:5;stroke-linecap:butt}.simfig svg .fl{stroke:#c0392b;stroke-width:1.6;fill:none}
 .simfig svg .st.a{fill:var(--accent);font-weight:700}.simfig svg .st.r{fill:#c0392b;font-weight:700}.simfig svg .st.gn{fill:#14803c;font-weight:700}

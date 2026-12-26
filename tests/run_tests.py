@@ -109,7 +109,9 @@ def ui_checks(pg, w):
             if has:
                 pg.click(f'[data-les="{k}"]'); pg.wait_for_timeout(80)
                 if not pg.query_selector(f"#wp{k} #simsvg"): errs.append(f"Watch panel {ch} topic {k}")
-                if pg.query_selector(f"#wp{k} .simpick"): errs.append(f"sim chips shown {ch} topic {k}")
+                # chips appear only when the topic lists more than one animation (wl), and then exactly those
+                want=pg.evaluate("([c,k])=>{const w=__X('IDEAS')[__X('LESSONS')[c][k].t].wl;return w?w.length:0}",[ch,k]); got=len(pg.query_selector_all(f"#wp{k} .simpick button"))
+                if want != got: errs.append(f"sim chips {ch} topic {k}: {got} shown, {want} expected")
                 for sl in pg.query_selector_all(f"#wp{k} input[type=range]"):
                     for val in (sl.get_attribute("min"), sl.get_attribute("max")):
                         sl.evaluate(f'e=>{{e.value={val};e.dispatchEvent(new Event("input"))}}'); pg.wait_for_timeout(30)

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.21.0 (2026-12-26)
+- Six new animations: capacitors in series and parallel, adding two sine waves with phasors, series and parallel impedances, instantaneous power, other types of transformers, and types of brushed DC motors. Every topic of Chapters 5, 6, 8, 9, 11 and Motors now has an animation. A topic can offer more than one (`wl` in the IDEAS entry, `src/watchmore.js`).
+- Chapter 6 lessons: capacitor types, charging and discharging, i = C dv/dt, and the winding resistance of a coil. New worked solutions of Examples 6.9 and 6.10.
+- Chapter 9 lessons: instantaneous power, the power of R, L and C, and the current divider for impedances.
+- Quiz drawings: 34 of 51 questions of Chapter 8 and 43 of 64 of Chapter 9 now have a drawing.
+- The angle labels of the wave drawings no longer cross the curve.
+
 ## 1.20.0 (2026-12-26)
 - New "Final exam practice" on the chapter list: 20 multiple-choice questions in 20 minutes from Chapters 6, 8, 9, 11 and Motors, four from each. The fifth option is always "None of the above", and it is the right answer in up to three questions of a paper (`src/final.js`).
 - A running quiz or exam is kept on the device. After a refresh or the back button it can be continued from the chapter list. The back button and Quit ask first.

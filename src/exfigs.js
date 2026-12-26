@@ -60,6 +60,16 @@ function fSP(E, R1, R2, R3, type){
 function fIsrcAB(I, R){
   return svg(vrun(XL, YT, YB, [{ t: "isrc", c: YM, dir: "u", lab: I, side: "l" }]) + hrun(YT, XL, XR, []) + hrun(YB, XR, XL, []) + vrun(190, YT, YB, [R_(R, YM, "r", { off: 10 })]) + dots([[190, YT], [190, YB]]) + termAB(XR, YT, YB));
 }
+// triangle for impedance and power, drawn to scale; a negative vertical side (capacitive) points down.
+// a and b give the side lengths when a label holds no number
+function fTri(h, v, hyp, ang, a, b){
+  var nm = function(t){ var m = /= ?([−-]?)([\d.]+)/.exec(t); return m ? (m[1] ? -1 : 1) * m[2] : NaN; }; if (a == null){ a = nm(h); b = nm(v); }
+  var dn = b < 0, k = Math.min(170 / a, 80 / Math.abs(b));
+  if (!(k > 0)){ k = 1; a = 170; b = 76; }
+  var x0 = 100, x1 = rnd(x0 + a * k), y0 = dn ? 42 : 122, y1 = rnd(y0 - b * k), q = dn ? 12 : -12;
+  return svg(P.w([[x0, y0], [x1, y0], [x1, y1], [x0, y0]]) + P.w([[x1 - 12, y0], [x1 - 12, y0 + q], [x1, y0 + q]]) +
+    P.t((x0 + x1) / 2, dn ? y0 - 8 : y0 + 17, h, "middle", "acc") + P.t(x1 + 8, (y0 + y1) / 2 + 4, v, "start", "acc") + P.t((x0 + x1) / 2 - (dn ? 14 : 12), (y0 + y1) / 2 + (dn ? 16 : -8), hyp, "end", "acc") + P.t(rnd(x0 + Math.max(String(ang).length > 3 ? 18 : 26, 14.5 * a / Math.abs(b))), dn ? y0 + 15 : y0 - 5, ang, "start"));
+}
 // Example 6.9: L1 // (L2 + [(L4 + L5) // L3] + L6)
 function fEx69(){
   var L = function(l, c, side){ return { t: "ind", c: c, lab: l, side: side }; };

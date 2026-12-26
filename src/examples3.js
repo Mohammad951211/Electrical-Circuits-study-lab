@@ -5,18 +5,24 @@
     var e = { id: id, topic: topic, t: t, q: q, given: given, find: find, steps: [idea].concat(steps), ans: ans, ideaDone: true };
     if (fig) e.fig = fig; EXAMPLES[ch].push(e);
   }
-  // triangle drawing for impedance and power triangles
-  function fTri(h, v, hyp, ang){
-    // drawn to scale; a negative vertical side (capacitive) points down
-    var nm = function(t){ var m = /= ?([−-]?)([\d.]+)/.exec(t); return m ? (m[1] ? -1 : 1) * m[2] : NaN; }, a = nm(h), b = nm(v), dn = b < 0, k = Math.min(170 / a, 80 / Math.abs(b));
-    if (!(k > 0)){ k = 1; a = 170; b = 76; }
-    var x0 = 100, x1 = rnd(x0 + a * k), y0 = dn ? 42 : 122, y1 = rnd(y0 - b * k), q = dn ? 12 : -12;
-    return svg(P.w([[x0, y0], [x1, y0], [x1, y1], [x0, y0]]) + P.w([[x1 - 12, y0], [x1 - 12, y0 + q], [x1, y0 + q]]) +
-      P.t((x0 + x1) / 2, dn ? y0 - 8 : y0 + 17, h, "middle", "acc") + P.t(x1 + 8, (y0 + y1) / 2 + 4, v, "start", "acc") + P.t((x0 + x1) / 2 - (dn ? 14 : 12), (y0 + y1) / 2 + (dn ? 16 : -8), hyp, "end", "acc") + P.t(x0 + (String(ang).length > 3 ? 18 : 26), dn ? y0 + 15 : y0 - 5, ang, "start"));
-  }
   function loopAC(lab, el, I){
     return svg(rect(XL, XR, YT, YB, { l: [{ t: "acs", c: YM, lab: lab, side: "r", off: 20 }], r: [el] }) + (I ? P.arr(150, 26, 200, 26, I, 175, 20) : ""));
   }
+
+  // ---------------- chapter 6 ----------------
+  add("6", "6.9", "DC behaviour and combinations", "Equivalent inductance of a series–parallel circuit", "Find the equivalent inductance of the circuit. L₁ = 3 H, L₂ = 1 H, L₃ = 2 H, L₄ = 1 H, L₅ = 1 H and L₆ = 1 H.",
+    "L₁ = 3 H, L₃ = 2 H, L₂ = L₄ = L₅ = L₆ = 1 H", "L_eq",
+    "Idea: inductors combine like resistors. Start at the end far from the terminals and work back.",
+    ["L₄ and L₅ are in series: L₄ + L₅ = 1 H + 1 H = 2 H.", "This 2 H is in parallel with L₃ = 2 H: 2 × 2 / (2 + 2) = 1 H.", "The result is in series with L₂ and L₆: 1 H + 1 H + 1 H = 3 H.", "This 3 H is in parallel with L₁ = 3 H: L_eq = 3 × 3 / (3 + 3) = 1.5 H.", "Check: L_eq is smaller than L₁ = 3 H, as a parallel combination must be ✓"],
+    "L_eq = [(L₄ + L₅) // L₃ + (L₂ + L₆)] // L₁ = 1.5 H", fEx69);
+  add("6", "6.10", "DC behaviour and combinations", "How are the three inductors connected?", "Three inductors of 40 H, 40 H and 50 H form a series–parallel circuit with L_eq = 70 H. How are they connected?",
+    "40 H, 40 H, 50 H, L_eq = 70 H", "the connection",
+    "Idea: try the possible connections. Series adds the values. Two equal inductors in parallel give half of one.",
+    ["All three in series: 40 + 40 + 50 = 130 H. This is too large.", "The two 40 H in parallel: 40 × 40 / (40 + 40) = 20 H.", "Add the 50 H in series: 20 H + 50 H = 70 H.", "Check: 70 H equals the given L_eq ✓"],
+    "The two 40 H inductors are in parallel, and this pair is in series with the 50 H inductor.", function(){
+      var L = function(l, c, side){ return { t: "ind", c: c, lab: l, side: side }; };
+      return svg(hrun(YT, 60, 290, [L("50 H", 130, "t")]) + hrun(YB, 290, 60, []) + vrun(205, YT, YB, [L("40 H", YM, "l")]) + vrun(290, YT, YB, [L("40 H", YM, "l")]) + dots([[205, YT], [205, YB]]) + P.term(60, YT) + P.term(60, YB) + P.t(60, YM + 4, "L_eq = 70 H"));
+    });
 
   // ---------------- chapter 8 ----------------
   add("8", "8.1", "The sine wave", "Peak, phase and frequency of a sine voltage", "Given v(t) = 6 sin(25t − 30°) V, determine its peak voltage, phase angle and frequency, and plot its waveform.",

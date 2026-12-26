@@ -265,19 +265,19 @@ SIMS["4"] = [
 function flipBat(x, yt, yb){ var m = (yt + yb) / 2; return wr(x + "," + yt + " " + x + "," + (m - 5)) + wr(x + "," + (m + 5) + " " + x + "," + yb) + '<line class="w thick" x1="' + (x - 8) + '" y1="' + (m - 5) + '" x2="' + (x + 8) + '" y2="' + (m - 5) + '"/><line class="w" x1="' + (x - 15) + '" y1="' + (m + 5) + '" x2="' + (x + 15) + '" y2="' + (m + 5) + '"/>' + tx(x + 24, m - 8, "−", "start") + tx(x + 24, m + 16, "+", "start"); }
 
 // ---------- player ----------
-var WSIM = {}, SIMTOK = 0, SIMPLAY = true, WHOST = null;
+var WLIST = null, WSIM = {}, SIMTOK = 0, SIMPLAY = true, WHOST = null;
 function WH(){ return WHOST || WH(); }
 function simDefaults(sim){ var v = {}; sim.ctl.forEach(function(c){ v[c.id] = c.val; }); return v; }
 function rWatch(){
   var list = SIMS[S.ch], st = WSIM[S.ch] || (WSIM[S.ch] = { k: 0 }), sim = list[st.k], tok = ++SIMTOK, v = st.v && st.k === st.vk ? st.v : (st.v = simDefaults(sim)); st.vk = st.k;
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; if (reduce && !st.touched) SIMPLAY = false;
-  var chips = list.map(function(s, i){ return '<button class="pill" data-sim="' + i + '" aria-pressed="' + (i === st.k) + '">' + s.t + "</button>"; }).join("");
+  var chips = list.map(function(s, i){ return WHOST && WLIST && WLIST.indexOf(i) < 0 ? "" : '<button class="pill" data-sim="' + i + '" aria-pressed="' + (i === st.k) + '">' + s.t + "</button>"; }).join("");
   var ctl = sim.ctl.map(function(c){
     if (c.type === "sw") return '<div class="ctl"><span class="lbl">' + c.label + '</span><div class="seg">' + c.opts.map(function(o, i){ return '<button data-c="' + c.id + '" data-o="' + i + '" aria-pressed="' + (v[c.id] === i) + '">' + o + "</button>"; }).join("") + "</div></div>";
     if (c.type === "sel") return '<div class="ctl"><label class="lbl" for="c_' + c.id + '">' + c.label + '</label><select id="c_' + c.id + '" data-c="' + c.id + '">' + c.opts.map(function(o, i){ return '<option value="' + i + '"' + (v[c.id] === i ? " selected" : "") + ">" + o + "</option>"; }).join("") + "</select></div>";
     return '<div class="ctl"><label class="lbl" for="c_' + c.id + '">' + sbs(c.label) + ' <b id="cv_' + c.id + '">' + v[c.id] + " " + c.unit + '</b></label><input type="range" id="c_' + c.id + '" data-c="' + c.id + '" min="' + c.min + '" max="' + c.max + '" step="' + c.step + '" value="' + v[c.id] + '"></div>';
   }).join("");
-  WH().innerHTML = (WHOST ? "" : '<div class="simpick">' + chips + '</div>') + '<section class="card sim"><p class="mut simdesc">' + sbs(sim.d) + '</p><div class="simgrid"><div class="simfig"><svg id="simsvg" viewBox="0 0 480 262" role="img" aria-label="' + sim.t + '" data-tok="' + tok + '"></svg><button class="btn sm ghost" id="simplay">' + (SIMPLAY ? "Pause" : "Play") + '</button></div><div class="simctl">' + ctl + '<div class="sol" id="simout" aria-live="polite"></div></div></div></section>' +
+  WH().innerHTML = (WHOST && !WLIST ? "" : '<div class="simpick">' + chips + '</div>') + '<section class="card sim"><p class="mut simdesc">' + sbs(sim.d) + '</p><div class="simgrid"><div class="simfig"><svg id="simsvg" viewBox="0 0 480 262" role="img" aria-label="' + sim.t + '" data-tok="' + tok + '"></svg><button class="btn sm ghost" id="simplay">' + (SIMPLAY ? "Pause" : "Play") + '</button></div><div class="simctl">' + ctl + '<div class="sol" id="simout" aria-live="polite"></div></div></div></section>' +
     '<div class="grid2"><section class="card"><h2 class="sh">What to notice</h2><ul class="notice">' + sim.look.map(function(x){ return "<li>" + sbs(x) + "</li>"; }).join("") + '</ul></section><section class="card"><h2 class="sh">Try this</h2>' + sim.tryit.map(function(q){ return '<details class="try"><summary>' + sbs(q[0]) + "</summary><p>" + sbs(q[1]) + "</p></details>"; }).join("") + "</section></div>";
   function outs(){ $("simout").innerHTML = sim.out(v).map(function(l){ return "<div>" + sbs(l) + "</div>"; }).join(""); }
   outs();
