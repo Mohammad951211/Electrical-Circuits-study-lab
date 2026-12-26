@@ -116,7 +116,7 @@ function goBack(fromPop){
 // ---------- addresses: every page has its own link, for example #ch6/the-capacitor, #ch6/quiz, #motors/practice/ac-motors, #ch9/formulas ----------
 function slug(t){ return String(t).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""); }
 function hashOf(){
-  if (S.page === "progress" || S.page === "about") return "#" + S.page;
+  if (S.page === "progress") return "#progress";
   if (S.page === "quiz") return QZ && QZ.stage === "run" ? "#quiz" : "";
   var c = S.ch === "M" ? "#motors" : "#ch" + S.ch;
   if (S.page === "sheet") return c + "/formulas";
@@ -127,8 +127,7 @@ function hashOf(){
 function route(h){
   h = String(h || "").replace(/^#\/?/, "").toLowerCase(); if (!h) return false;
   try { h = decodeURIComponent(h); } catch (e) {}
-  if (h === "progress" || h === "about"){ go(h, null, null, true); return true; }
-  if (h === "privacy"){ go("about", null, null, true); var pv = $("privacy"); if (pv) pv.scrollIntoView(); return true; }
+  if (h === "progress"){ go(h, null, null, true); return true; }
   if (h === "quiz"){ var sr = savedRun(); if (!sr) return false; QZ = sr; go("quiz", null, null, true); return true; }
   if (h === "final"){ go("dash", null, null, true); var fc = document.querySelector(".fincard"); if (fc) fc.scrollIntoView(); return true; }
   if (/^motor-?lab$/.test(h)){ S.ti = -1; S.view = "learn"; go("study", "M", "lab", true); return true; }
@@ -145,7 +144,7 @@ function route(h){
 }
 function syncHash(){
   if (S.page === "dash" && showLanding()) return; // the link stays in the address bar until Start is pressed
-  var h = hashOf(), t = S.page === "study" ? (S.tab === "lab" ? "Motor Lab" : S.ti >= 0 && LESSONS[S.ch][S.ti] ? LESSONS[S.ch][S.ti].t : chL(S.ch)) : S.page === "sheet" ? chL(S.ch) + " formulas" : S.page === "about" ? "About" : S.page === "progress" ? "My progress" : "";
+  var h = hashOf(), t = S.page === "study" ? (S.tab === "lab" ? "Motor Lab" : S.ti >= 0 && LESSONS[S.ch][S.ti] ? LESSONS[S.ch][S.ti].t : chL(S.ch)) : S.page === "sheet" ? chL(S.ch) + " formulas" : S.page === "progress" ? "My progress" : "";
   document.title = (t ? t + " · " : "") + "Circuit Hub";
   try { history.replaceState({ n: HIST.length }, "", location.href.split("#")[0] + h); } catch (e) {}
 }
@@ -165,7 +164,8 @@ window.addEventListener("hashchange", function(){
   if (route(location.hash)) HIST.push(was); else syncHash();
 });
 
-var NAV = [["dash", "Chapters"], ["progress", "My progress"], ["about", "About"]];
+var COURSE = { code: "ME0212", name: "Electrical Circuits and Machines" };
+var NAV = [["dash", "Chapters"], ["progress", "My progress"]];
 function addBack(){
   if (S.page === "dash" || (S.page === "quiz" && QZ && QZ.stage === "run")) return;
   var pg = $("page"); if (pg.querySelector(".back")) return;
@@ -197,7 +197,7 @@ function render(){
   if (S.page !== "study" || S.tab !== "lab") mlabOff();
   $("nav").innerHTML = NAV.map(function(n){ return '<button class="nv" data-a="go" data-v="' + n[0] + '" aria-current="' + (S.page === n[0]) + '">' + n[1] + "</button>"; }).join("");
   $("who").innerHTML = STORE.name ? esc2(STORE.name) + (STORE.sid ? '<small class="sid">ID ' + esc2(STORE.sid) + "</small>" : "") + ' <button class="linkb" data-a="editid">Edit</button>' : '<button class="linkb" data-a="editid">Enter your name</button>';
-  ({ dash: pDash, study: pStudy, practice: pPractice, quiz: pQuiz, progress: pProgress, sheet: pSheet, about: pAbout })[S.page]();
+  ({ dash: pDash, study: pStudy, practice: pPractice, quiz: pQuiz, progress: pProgress, sheet: pSheet })[S.page]();
   document.body.classList.toggle("landing", S.page === "dash" && showLanding());
   var vk = S.page + "|" + (S.page === "study" ? S.ch + "|" + S.tab : "");
   if (vk !== LASTVIEW){ LASTVIEW = vk; if (S.page === "study") track("/ch" + S.ch + "/" + S.tab, "Chapter " + S.ch + " " + S.tab); else if (S.page !== "dash") track("/" + S.page, S.page); }
@@ -233,7 +233,7 @@ function pWelcome(){
   $("page").innerHTML = '<section class="card welcome"><h1 class="wtitle">Circuit Hub</h1>' +
     (first ? '<p class="wtext">Study each topic, watch the animations, work through solved examples, then practise with questions and test yourself with quizzes. Everything follows the course slides.</p>' +
       '<ul class="wlist"><li><b>Study</b><span>short lessons with animations</span></li><li><b>Practice</b><span>questions solved step by step</span></li><li><b>Quiz</b><span>test one topic or a whole chapter</span></li></ul>' : "") +
-    '<h2 class="sh">' + (edit ? "Your details" : "Your details (optional)") + '</h2><p class="mut">They stay on this device and appear on your progress report. You can use the site without them. <button class="linkb" data-a="privacy">Privacy</button></p>' +
+    '<h2 class="sh">' + (edit ? "Your details" : "Your details (optional)") + '</h2><p class="mut">They stay on this device and appear on your progress report. You can use the site without them.</p>' +
     '<div class="idrow"><label class="idf"><span>Full name</span><input id="nameIn" type="text" placeholder="Your full name" autocomplete="name" maxlength="60" value="' + esc2(STORE.name || "") + '"></label>' +
     '<label class="idf"><span>University ID</span><input id="sidIn" type="text" inputmode="numeric" placeholder="e.g. 20231234" maxlength="20" value="' + esc2(STORE.sid || "") + '"></label></div>' +
     consent + '<p class="msg" id="idmsg" role="alert"></p><div class="row"><button class="btn wstart" data-a="start">' + (edit ? "Save" : "Start") + "</button>" + (edit ? '<button class="btn ghost" data-a="canceledit">Cancel</button>' : "") + "</div></section>";
@@ -670,19 +670,6 @@ function drawResult(){
   $("page").innerHTML = h;
 }
 
-// ---------- about and privacy ----------
-var COURSE = { code: "ME0212", name: "Electrical Circuits and Machines" };
-function pAbout(){
-  var q = 0, ex = 0, an = 0, le = 0; CHAPTER_IDS.forEach(function(c){ q += POOL[c].length; ex += (EXAMPLES[c] || []).length; an += (SIMS[c] || []).length; le += LESSONS[c].length; });
-  $("page").innerHTML = '<h1 class="ph">About Circuit Hub</h1><section class="card about"><p>Circuit Hub is a study reference for the course <b>' + COURSE.code + " " + COURSE.name + '</b> at the German Jordanian University. It helps you to read a topic, see it move, follow solved examples and test yourself.</p><div class="stats">' + stat(CHAPTER_IDS.length, "Chapters") + stat(le, "Topics") + stat(an, "Animations") + stat(ex, "Worked examples") + stat(q, "Questions") + "</div>" +
-    '<h2 class="sh">What is inside</h2><ul><li><b>Study:</b> a short lesson for every topic, with drawings, animations and worked examples.</li><li><b>Practice:</b> questions with the solution step by step. The numeric questions get new numbers every time.</li><li><b>Quiz and exam:</b> one topic, one chapter or several chapters, and a practice paper for the final exam.</li><li><b>Tools:</b> a scientific calculator, a formula sheet for every chapter and a 3D Motor Lab.</li></ul>' +
-    '<h2 class="sh">Sources</h2><ul><li>Meizhong Wang, Understandable Electric Circuits, IET, 2010 (the course textbook).</li><li>The ME0212 course slides and Introduction to Motors.pdf.</li></ul><p class="mut">Every lesson and answer names its source page or slide.</p>' +
-    '<h2 class="sh">Who made it</h2><p>Eng. Mohammad Alghweri, instructor of the course. To report a mistake, use "Report a problem" under a question or "Send feedback" at the bottom of the page.</p>' +
-    '<h2 class="sh">Use it without internet</h2><p>Open the site once with internet. After that it also opens without a connection on the same phone or computer. Sending feedback and joining the class list need internet.</p></section>' +
-    '<section class="card about" id="privacy"><h2 class="sh">Privacy</h2><ul><li><b>On your device only:</b> your answers and your progress, and your name and ID unless you choose to send them in one of the two ways below. "Reset all progress" on the My progress page deletes the answers and the progress.</li><li><b>Class list (your choice):</b> if you tick the box or press "Join the class list", your name and ID are sent to the instructor through Google Forms. Nothing else is sent. To leave the list, ask the instructor.</li><li><b>Feedback (your choice):</b> the feedback links open a Google Form. If you entered a name and an ID here, the form is filled in with them. You can delete them before you send.</li><li><b>Visit counts:</b> the site uses GoatCounter to count visits to its pages and a few buttons, such as the start of an exam. Your name, ID and answers are never part of it, and it sets no cookies.</li><li>There are no advertisements.</li></ul></section>';
-  addBack();
-}
-
 // ---------- progress ----------
 function pProgress0(){
   var s = allStats(), h = '<h1 class="ph">My progress</h1><section class="card idcard"><div><b>' + esc2(STORE.name || "Name not set") + '</b><span class="mut"> · University ID: ' + esc2(STORE.sid || "not set") + '</span>' + (regReady() && onList() ? '<div class="mut">On the class list since ' + esc2(STORE.joined.date) + '</div>' : '') + '</div><div class="row">' + (regReady() && !onList() ? '<button class="btn sm" data-a="joinclass">Join the class list</button>' : '') + '<button class="btn sm ghost" data-a="editid">Edit name and ID</button></div></section><div class="stats">'  + stat(s.n, "Answers given") + stat(s.acc == null ? "–" : s.acc + "%", "Accuracy") + stat(STORE.quizzes.length, "Quizzes taken") + stat(streak(), "Day streak") + "</div>";
@@ -760,7 +747,6 @@ document.addEventListener("click", function(e){
   else if (a === "sheet"){ go("sheet", v); }
   else if (a === "fx"){ fxToggle(); }
   else if (a === "copylink"){ var lk = pageLink(); copyText(lk, function(){ b.textContent = "Link copied"; setTimeout(function(){ b.textContent = "Copy link"; }, 1800); }, function(){ prompt("Copy this link:", lk); }); }
-  else if (a === "privacy"){ if (S.page !== "about") go("about"); var pv = $("privacy"); if (pv) pv.scrollIntoView(); }
   else if (a === "qprev") qgo(QZ.i - 1);
   else if (a === "qjump") qgo(+v);
   else if (a === "qfinish"){ if (keepNum()) askFinish(); }

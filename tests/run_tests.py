@@ -182,7 +182,7 @@ def ui_checks(pg, w):
 def axe_checks(pg):
     if not AXE: print("axe-core not found, accessibility check skipped"); return
     src = open(AXE).read(); pg.on("dialog", lambda d: d.accept()); pg.goto(URL); pg.wait_for_timeout(200)
-    for name, act in [("entry screen", None), ("dashboard", '[data-a="start"]'), ("study", '[data-a="study"][data-v="8"][data-t="study"]'), ("watch", '[data-les="0"]'), ("examples", '[data-exb="0"]'), ("calc", '.calcwrap summary'), ("practice", '[data-a="mtab"][data-v="practice"]'), ("quiz", '[data-a="mtab"][data-v="quiz"]'), ("quiz running", '[data-a="startquiz"]'), ("quiz finished", '[data-a="qfinish"]'), ("progress", '[data-a="go"][data-v="progress"]'), ("about", '[data-a="go"][data-v="about"]')]:
+    for name, act in [("entry screen", None), ("dashboard", '[data-a="start"]'), ("study", '[data-a="study"][data-v="8"][data-t="study"]'), ("watch", '[data-les="0"]'), ("examples", '[data-exb="0"]'), ("calc", '.calcwrap summary'), ("practice", '[data-a="mtab"][data-v="practice"]'), ("quiz", '[data-a="mtab"][data-v="quiz"]'), ("quiz running", '[data-a="startquiz"]'), ("quiz finished", '[data-a="qfinish"]'), ("progress", '[data-a="go"][data-v="progress"]'), ("chapters", '[data-a="go"][data-v="dash"]'), ("motor lab", '[data-a="study"][data-v="M"][data-t="lab"]'), ("motor lab steps", "#ml-tourGo")]:
         if act: pg.click(act); pg.mouse.move(5, 5); pg.wait_for_timeout(500)
         pg.add_script_tag(content=src)
         v = pg.evaluate('async()=>(await axe.run(document,{resultTypes:["violations"]})).violations.map(v=>v.id+" ("+v.nodes.length+")")')
@@ -234,7 +234,7 @@ def exam_checks(pg):
         if any(x not in t for x in want): fails.append(f"drawing of {ch} {i}: {t}")
 
 def nav_checks(b):
-    """Page addresses, refresh, back, reset, About page and use without internet."""
+    """Page addresses, refresh, back, reset and use without internet."""
     import threading, http.server, functools
     class H(http.server.SimpleHTTPRequestHandler):
         def log_message(self, *a): pass
@@ -255,9 +255,6 @@ def nav_checks(b):
     pg.evaluate("()=>{const s=__X('STORE');s.joined={sid:'1',date:'2026-01-01'};s.a={'m1-0':{n:1,r:1,l:1}};__X('saveStore')()}")
     pg.goto("about:blank"); pg.goto(URL + "#progress"); pg.click('[data-a="reset"]'); st = pg.evaluate("__X('STORE')")
     if st["a"] or not st["welcomed"] or not st["joined"] or pg.query_selector(".welcome"): fails.append("reset lost the welcome or class-list state")
-    pg.click('[data-a="go"][data-v="about"]')
-    t = pg.inner_text("#page")
-    if "Google Form" not in t or "GoatCounter" not in t or any(x in pg.inner_html("#page") for x in BAD): fails.append("About page")
     fails.extend("navigation page error: " + e for e in errs); pg.close()
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); srv = http.server.ThreadingHTTPServer(("localhost", 0), functools.partial(H, directory=root)); threading.Thread(target=srv.serve_forever, daemon=True).start()
     cx = b.new_context(); q = cx.new_page(); u = f"http://localhost:{srv.server_address[1]}/"
@@ -317,6 +314,14 @@ def motorlab_checks(pg):
     if pg.inner_text("#ml-kW") != "156.8" or pg.inner_text("#ml-kI") != "2.08": fails.append("Motor Lab PM at 12 V and 0.1 N.m: %s rad/s, %s A" % (pg.inner_text("#ml-kW"), pg.inner_text("#ml-kI")))
     pg.fill("#ml-load", "0.5"); pg.dispatch_event("#ml-load", "input")
     if pg.inner_text("#ml-kRpm") != "0" or "Stall" not in pg.inner_text("#ml-wStall"): fails.append("Motor Lab stall not shown")
+    for fam in ["dc", "ac"]:
+        pg.click(f'.ml-modes button[data-tab="{fam}"]'); pg.click("#ml-tourGo"); seen = []
+        for k in range(5):
+            seen.append(pg.inner_text("#ml-tourN") + pg.inner_text("#ml-tourH")); pg.wait_for_timeout(60); pg.click("#ml-tNext")
+        if len(set(seen)) != 5 or "5 of 5" not in seen[4].lower() or pg.is_visible("#ml-tourBox"): fails.append(f"Motor Lab step by step {fam}: {seen}")
+    pg.click('.ml-modes button[data-tab="dc"]'); pg.click("#ml-play")
+    if pg.inner_text("#ml-play") != "Play": fails.append("Motor Lab pause")
+    pg.click("#ml-play")
     pg.click('[data-ml="dcType"] button[data-t="series"]'); pg.click("#ml-bNoLoad")
     if "Danger" not in pg.inner_text("#ml-wRun"): fails.append("series motor run-away warning missing")
     pg.click('.ml-modes button[data-tab="ac"]'); pg.wait_for_timeout(300)

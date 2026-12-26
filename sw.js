@@ -1,6 +1,6 @@
 // Built by build.py. Keeps a copy of the site on the device, so it opens without internet.
 // With internet the newest version always comes first; the copy is used only when the network fails or does not answer in 5 seconds.
-var CACHE = "circuithub-1.22.0", CORE = ["./", "manifest.webmanifest", "icon-192.png", "icon-180.png"];
+var CACHE = "circuithub-1.23.0", CORE = ["./", "manifest.webmanifest", "icon-192.png", "icon-180.png"];
 self.addEventListener("install", function(e){ e.waitUntil(caches.open(CACHE).then(function(c){ return c.addAll(CORE.map(function(u){ return new Request(u, { cache: "reload" }); })); }).then(function(){ return self.skipWaiting(); })); });
 self.addEventListener("activate", function(e){ e.waitUntil(caches.keys().then(function(k){ return Promise.all(k.map(function(n){ return n.indexOf("circuithub-") === 0 && n !== CACHE ? caches.delete(n) : null; })); }).then(function(){ return self.clients.claim(); })); });
 self.addEventListener("fetch", function(e){

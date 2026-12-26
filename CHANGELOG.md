@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.23.0 (2026-12-26)
+- Motor Lab, both motors: new models with wound copper coils, a core of thin sheets, bearings, brush springs and a cut-open case. The DC motor has a battery with two wires.
+- The current can be seen: yellow balls move from the battery through the brushes and the commutator into the coils (conventional direction). In the AC motor they show the stator currents and the currents induced in the cage.
+- "How it works, step by step": five steps for each motor, with Pause and Slow motion. The AC steps show the three phase currents against time.
+- The names stand beside the motor and are joined to the parts by lines. On a phone the parts have numbers, with the names below.
+- Corrected: the AC model now shows the four poles that its speeds (1500 and 1800 rpm) belong to.
+- About page and privacy section removed.
+
 ## 1.22.0 (2026-12-26)
 - Quiz and exam: Previous button, a map of the question numbers, and answers that can be changed until the end. Unanswered questions are named before the result. Two questions that ask the same thing no longer appear in one quiz.
 - Every page has its own address, for example `#ch6/the-capacitor`, `#ch6/quiz`, `#motors/practice/ac-motors`, `#ch9/formulas`, `#final`, `#about`. A refresh stays on the page. "Copy link" copies the address for a slide or a QR code.
