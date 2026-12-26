@@ -21,8 +21,8 @@
 20|Where is the mechanical power |Rule: P = T ω with T = T_s − α ω.\nApply: P is a parabola that peaks in the middle, at half the no-load speed.\nCheck: at stall ω = 0 and at no load T = 0, both give zero power.
 21|Which unit pairs give K_T = K_|Rule: in SI units K_T = K_E.\nApply: N·m/A and V/(rad/s) give the same number.\nCheck: V/rpm and in·oz/A use other units and W and J are not constants.
 22|What is the motor efficiency?|Rule: efficiency is output over input.\nApply: η = T ω / (V I), mechanical over electrical power.\nCheck: V I / (T ω) is inverted, T / ω and V / I are not power ratios.
-23|Motors file example. What is t|Rule: stall torque is where the line meets the torque axis.\nApply: in the file example it is 100 in·oz.\nCheck: 20, 260 and 1000 in·oz are other values or axes.
-24|Motors file example. What is t|Rule: at stall the back EMF is zero.\nApply: the current is the largest, 260 mA in the example.\nCheck: 100 mA is the torque value, 125 mA and 0 mA are not the stall reading.
+23|The graph shows the torque-spe|Rule: stall torque is where the line meets the torque axis.\nApply: in the file example it is 100 in·oz.\nCheck: 20, 260 and 1000 in·oz are other values or axes.
+24|The graph shows the motor curr|Rule: at stall the back EMF is zero, so the current is the largest.\nApply: 100 mA + 160 mA = 260 mA.\nCheck: 100 mA is the no-load current, 125 mA is the current at a load of 20 in·oz, and 0 mA would give no torque.
 25|A 10 oz weight hangs from a 2 |Rule: T = F × r.\nApply: T = 10 oz × 2 in = 20 in·oz.\nCheck: 5 in·oz divides, 12 in·oz adds, 200 in·oz multiplies by 10 again.
 26|Which motor is the most widely|Rule: the AC induction motor is rugged and cheap.\nApply: it is the most widely used motor, with high efficiency and low maintenance.\nCheck: series, PM and stepper motors are used less.
 27|How does the rotor of an induc|Rule: the rotor of an induction motor is passive.\nApply: it gets its power by electromagnetic induction, with no brushes.\nCheck: brushes, a commutator or a battery belong to brushed DC motors.

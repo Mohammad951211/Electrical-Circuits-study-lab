@@ -186,6 +186,45 @@ def axe_checks(pg):
         v = pg.evaluate('async()=>(await axe.run(document,{resultTypes:["violations"]})).violations.map(v=>v.id+" ("+v.nodes.length+")")')
         fails.extend(f"axe {name}: {x}" for x in v)
 
+def exam_checks(pg):
+    """Final exam practice, the saved exam and the reading of typed numbers."""
+    dlg = []; ans = {"ok": True}
+    pg.on("dialog", lambda d: (dlg.append(d.message), d.accept() if ans["ok"] else d.dismiss()))
+    pg.goto(URL); pg.wait_for_timeout(200); pg.click('[data-a="start"]')
+    for txt, unit, want in [("1,250", "rpm", 1250), ("0,5", "A", 0.5), ("0.3 Nm", "N·m", 0.3), ("−4", "A", -4), ("20 deg", "°", 20), ("5 volts", "V", 5), ("710 µA", "mA", 0.71), ("2.5 k", "Ω", 2500), ("1,250,000", "Ω", 1250000)]:
+        got = pg.evaluate("([t,u])=>__X('parseNum')(t,u)", [txt, unit])
+        if got is None or abs(got - want) > 1e-9 * max(1, abs(want)): fails.append(f"number {txt!r} read as {got}")
+    r = pg.evaluate("""()=>{var bad=[],N=__X('NONEQ'),M=__X('MCQ'),all={};['6','8','9','11','M'].forEach(c=>M[c].forEach(m=>all[m.q]=m));
+      Object.keys(N).forEach(k=>{if(!all[k])bad.push('none-list question missing: '+k);else if([all[k].ok].concat(all[k].wrong).indexOf(N[k])>=0)bad.push('none-list value repeated: '+k)});
+      for(var i=0;i<200;i++){var d=__X('finalPick')();if(d.length!==20)bad.push('final has '+d.length);var S=__X('SAMEQ'),g=d.map(x=>S[x.id]||x.id);if(new Set(g).size!==20)bad.push('final repeats a question');if(d.some(x=>x.kind!=='mcq'))bad.push('final not mcq')}
+      return bad.slice(0,8)}""")
+    fails.extend(r)
+    # an answer list always has five options and one right option
+    pg.click('[data-a="startfinal"]'); pg.wait_for_timeout(50)
+    bad = pg.evaluate("""()=>__X('QZ').qs.filter(q=>q.opts.length!==5||q.correct<0||q.opts[4]!=='E.  None of the above'||(q.correct===4)===(q.opts.some(o=>o.slice(4)===q.d.ref.ok))).length""")
+    if bad: fails.append(f"final exam: {bad} questions with wrong options")
+    for _ in range(3): pg.click('[data-a="opt"]'); pg.click('[data-a="qnext"]')
+    q4 = pg.inner_text(".qtext2")
+    pg.reload(); pg.wait_for_timeout(200)
+    if not pg.query_selector(".runcard"): fails.append("exam lost after a refresh"); return
+    pg.click('[data-a="resumeq"]'); pg.wait_for_timeout(50)
+    if pg.inner_text(".qtext2") != q4 or "4 of 20" not in pg.inner_text(".qzbar"): fails.append("exam did not continue at the same question")
+    ans["ok"] = False; pg.go_back(); pg.wait_for_timeout(150)
+    if not dlg or not pg.query_selector(".qzbar"): fails.append("back button left the exam without a question")
+    ans["ok"] = True; pg.go_back(); pg.wait_for_timeout(150)
+    if pg.query_selector(".qzbar"): fails.append("back button did not leave after OK")
+    pg.click('[data-a="go"][data-v="dash"]'); pg.click('[data-a="resumeq"]'); pg.wait_for_timeout(50)
+    for _ in range(20):
+        if not pg.query_selector('[data-a="qnext"]'): break
+        pg.click('[data-a="opt"]'); pg.click('[data-a="qnext"]'); pg.wait_for_timeout(20)
+    if "Final exam practice result" not in pg.inner_text("#page"): fails.append("final exam result missing")
+    pg.click('[data-a="go"][data-v="dash"]')
+    if pg.query_selector(".runcard"): fails.append("finished exam still offered")
+    # the drawing must show the values of its example
+    for ch, i, want in [("4", "4.2", ["5 A", "10 Ω"]), ("4", "P5", ["12 V", "6 V", "4 Ω"]), ("1", "X2", ["6 Ω"]), ("11", "P6", ["2 Ω"])]:
+        t = pg.evaluate("([c,i])=>{var d=document.createElement('div');d.innerHTML=__X('EXAMPLES')[c].find(e=>e.id===i).fig();return [...d.querySelectorAll('text')].map(x=>x.textContent).join(' | ')}", [ch, i])
+        if any(x not in t for x in want): fails.append(f"drawing of {ch} {i}: {t}")
+
 def calc_checks(pg):
     pg.goto(URL); pg.wait_for_timeout(200); pg.click('[data-a="start"]'); pg.wait_for_timeout(100)
     pg.evaluate("localStorage.setItem('x','1')")
@@ -256,6 +295,7 @@ with sync_playwright() as p:
     pg = b.new_page(viewport={"width": 1366, "height": 800}); pg.goto(URL); pg.wait_for_timeout(200)
     print(json.dumps(content_checks(pg)))
     for w, h in [(1366, 800), (390, 844)]: ui_checks(b.new_page(viewport={"width": w, "height": h}), w)
+    exam_checks(b.new_page(viewport={"width": 390, "height": 844}))
     calc_checks(b.new_page(viewport={"width": 1366, "height": 800}))
     motorlab_checks(b.new_page(viewport={"width": 1366, "height": 900}))
     axe_checks(b.new_page(viewport={"width": 1366, "height": 800}))

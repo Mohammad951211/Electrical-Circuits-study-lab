@@ -40,7 +40,7 @@ function figCapsSeries(E, labs){
   return svg(rect(XL, XR, YT, YB, { l: [B(E)], t: xs.map(function(x, i){ return { t: "cap", c: x, lab: labs[i], side: "t" }; }) }));
 }
 function figCapsPar(E, labs){
-  var xs = labs.length === 4 ? [125, 175, 225, 275] : [140, 200, 260], s = vrun(XL, YT, YB, [B(E)]) + hrun(YT, XL, xs[xs.length - 1] + 25, []) + hrun(YB, xs[xs.length - 1] + 25, XL, []);
+  var xs = labs.length === 4 ? [110, 176, 230, 284] : [140, 200, 260], s = vrun(XL, YT, YB, [B(E)]) + hrun(YT, XL, xs[xs.length - 1], []) + hrun(YB, xs[xs.length - 1], XL, []);
   xs.forEach(function(x, i){ s += vrun(x, YT, YB, [{ t: "cap", c: YM, lab: labs[i], side: "r", off: 14 }]); });
   s += dots(xs.map(function(x){ return [x, YT]; }).concat(xs.map(function(x){ return [x, YB]; })));
   return svg(s);
@@ -53,17 +53,17 @@ function figCapNet(){
   return svg(s);
 }
 function figAC(srcLab, kind, lab){ return svg(rect(XL, XR, YT, YB, { l: [{ t: "acs", c: YM, lab: srcLab, side: "l" }], r: [{ t: kind, c: YM, lab: lab, side: "l", off: 12 }] })); }
-function figRLCser(R, XL_, XC_){ return svg(rect(XL, XR, YT, YB, { t: [{ t: "r", c: 120, lab: R, side: "t" }, { t: "ind", c: 190, lab: XL_, side: "t" }, { t: "cap", c: 258, lab: XC_, side: "t" }] })); }
+function figRLCser(R, XL_, XC_){ return svg(rect(XL, XR, YT, YB, { t: [{ t: "r", c: 120, lab: R, side: "t" }, { t: "ind", c: 190, lab: XL_, side: "t" }].concat(XC_ ? [{ t: "cap", c: 258, lab: XC_, side: "t" }] : []) })); }
 function figZnet(){
-  var s = vrun(XL, YT, YB, [{ t: "acs", c: YM, lab: "E =|100∠0° V", side: "r", off: 24 }]) + hrun(YT, XL, 130, [{ t: "r", c: 105, lab: "R_1 = 4 kΩ", side: "t" }]) + hrun(YT, 130, XR, []) + hrun(YB, XR, XL, []);
-  s += vrun(195, YT, YB, [{ t: "cap", c: YM, lab: "X_C|8 kΩ", side: "r", off: 14 }]) + vrun(XR, YT, YB, [{ t: "r", c: 53, len: 30, lab: "R_L = 4 kΩ", side: "l", off: 8 }, { t: "ind", c: 98, lab: "X_L = 8 kΩ", side: "l", off: 12 }]);
+  var s = vrun(XL, YT, YB, [{ t: "acs", c: YM, lab: "E =|100∠0°|V", side: "l", off: 18 }]) + hrun(YT, XL, 130, [{ t: "r", c: 105, lab: "R_1 = 4 kΩ", side: "t" }]) + hrun(YT, 130, XR, []) + hrun(YB, XR, XL, []);
+  s += vrun(195, YT, YB, [{ t: "cap", c: YM, lab: "X_C = 8 kΩ", side: "l", off: 14 }]) + vrun(XR, YT, YB, [{ t: "r", c: 53, len: 30, lab: "R_L = 4 kΩ", side: "l", off: 8 }, { t: "ind", c: 98, lab: "X_L = 8 kΩ", side: "l", off: 12 }]);
   s += dots([[195, YT], [195, YB]]);
   return svg(s);
 }
 function figLoads(){
-  var s = vrun(XL, YT, YB, [{ t: "acs", c: YM, lab: "10 V|∠0°", side: "r", off: 24 }]) + hrun(YT, XL, 310, []) + hrun(YB, 310, XL, []);
-  [[170, "Z_1|10 W"], [235, "Z_2|30 W|−15 var"], [300, "Z_3|20 W|+70 var"]].forEach(function(l){ s += vrun(l[0], YT, YB, [{ t: "r", c: YM, lab: l[1], side: "r", off: 11 }]); });
-  s += dots([[170, YT], [170, YB], [235, YT], [235, YB]]);
+  var s = vrun(XL, YT, YB, [{ t: "acs", c: YM, lab: "10 V|∠0°", side: "r", off: 24 }]) + hrun(YT, XL, 290, []) + hrun(YB, 290, XL, []);
+  [[160, "Z_1|10 W"], [222, "Z_2|30 W|−15 var"], [290, "Z_3|20 W|+70 var"]].forEach(function(l){ s += vrun(l[0], YT, YB, [{ t: "r", c: YM, lab: l[1], side: "r", off: 11 }]); });
+  s += dots([[160, YT], [160, YB], [222, YT], [222, YB]]);
   return svg(s);
 }
 function figPFC(){
@@ -82,7 +82,7 @@ CHAPTERS["5"] = { title: "The Network Theorems", questions: [
   { tag: "Calculation", q: "Example 5.6. Find I_L from Norton's equivalent circuit.", a: "I_L = I_N R_N / (R_L + R_N) = 1 mA × 250 / (250 + 100) = 0.71 mA", fig: function(){ return figNorton("I_N = 1 mA", "R_N = 250 Ω", "R_L = 100 Ω"); } },
   { tag: "Calculation", q: "Maximum power transfer. V_S = 10 V and R_S = 30 Ω. Find R_L and the maximum load power.", a: "R_L = R_S = 30 Ω\nP_L = V_S² / (4 R_S) = 100 / 120 = 833 mW", fig: function(){ return figThevEq("V_S = 10 V", "R_S = 30 Ω", "R_L = ?"); } },
   { tag: "Calculation", q: "Maximum power transfer for the network of Example 5.4. Find R_L and P_max.", a: "R_L = R_TH = 4 Ω\nP_max = V_TH² / (4 R_TH) = 16² / 16 = 16 W", fig: function(){ return figThevEq("V_TH = 16 V", "R_TH = 4 Ω", "R_L = ?"); } },
-  { tag: "Calculation", q: "Example 5.1. E₁ = 48 V, E₂ = 24 V, R₁ = R₂ = R₃ = R₄ = 8 Ω, R₅ = 16 Ω. Find I_c in R₅ by superposition.", a: "E₁ alone: R′eq = 16 // 16 + 16 = 24 Ω, I_a′ = 48 / 24 = 2 A, I_c′ = 2 × 16 / 32 = 1 A\nE₂ alone: R″eq = 24 Ω, I_b″ = 24 / 24 = 1 A, I_c″ = 1 × 16 / 32 = 0.5 A\nI_c = I_c′ + I_c″ = 1.5 A", fig: function(){ return svg(vrun(XL, YT, YB, [B("E_1 = 48 V")]) + hrun(YT, XL, XR, [{ t: "r", c: 120, len: 30, lab: "R_1 8", side: "t" }, { t: "r", c: 262, len: 30, lab: "R_3 8", side: "t" }]) + vrun(XR, YT, YB, [{ t: "bat", c: YM, plus: "u", lab: "E_2 = 24 V", side: "r" }]) + hrun(YB, XR, XL, [{ t: "r", c: 262, len: 30, lab: "R_4 8", side: "b" }, { t: "r", c: 120, len: 30, lab: "R_2 8", side: "b" }]) + vrun(191, YT, YB, [{ t: "r", c: YM, lab: "R_5 16", side: "r" }]) + dots([[191, YT], [191, YB]]) + P.arr(178, 66, 178, 96, "I_c", 170, 86, "end")); } }
+  { tag: "Calculation", q: "Example 5.1. E₁ = 48 V, E₂ = 24 V, R₁ = R₂ = R₃ = R₄ = 8 Ω, R₅ = 16 Ω. Find I_c in R₅ by superposition.", a: "E₁ alone: R′eq = 16 // 16 + 16 = 24 Ω, I_a′ = 48 / 24 = 2 A, I_c′ = 2 × 16 / 32 = 1 A\nE₂ alone: R″eq = 24 Ω, I_b″ = 24 / 24 = 1 A, I_c″ = 1 × 16 / 32 = 0.5 A\nI_c = I_c′ + I_c″ = 1.5 A", fig: function(){ return svg(vrun(XL, YT, YB, [B("E_1 = 48 V")]) + hrun(YT, XL, XR, [{ t: "r", c: 120, len: 30, lab: "R_1 8", side: "t" }, { t: "r", c: 262, len: 30, lab: "R_3 8", side: "t" }]) + vrun(XR, YT, YB, [{ t: "bat", c: YM, plus: "u", lab: "E_2 =|24 V", side: "r" }]) + hrun(YB, XR, XL, [{ t: "r", c: 262, len: 30, lab: "R_4 8", side: "b" }, { t: "r", c: 120, len: 30, lab: "R_2 8", side: "b" }]) + vrun(191, YT, YB, [{ t: "r", c: YM, lab: "R_5 16", side: "r" }]) + dots([[191, YT], [191, YB]]) + P.arr(178, 66, 178, 96, "I_c", 170, 86, "end")); } }
 ] };
 CHAPTERS["6"] = { title: "Capacitors and Inductors", questions: [
   { tag: "Calculation", q: "Example 6.1. A charge of 50 μC is stored. Find the voltage across the capacitor.", a: "V = Q / C = 50 μC / 1000 pF = 50 000 V", fig: function(){ return figCapLoop("E", "C = 1000 pF"); } },
@@ -109,6 +109,6 @@ CHAPTERS["9"] = { title: "Methods of AC Circuit Analysis", questions: [
   { tag: "Calculation", q: "Example 9.3. Find the source current I₁ and the branch current I₃.", a: "I₁ = E / Z_eq = 100∠0° / 21.54∠−21.8° = 4.64∠21.8° mA\nI₃ = I₁ Z₂ / (Z₂ + Z₃) = 4.64∠21.8° × 8∠−90° / 4 = 9.28∠−68.2° mA", fig: function(){ return figZnet(); } },
   { tag: "Calculation", q: "Example 9.5. Find P_T, Q_T, S_T and the power factor.", a: "P_T = 10 + 30 + 20 = 60 W\nQ_T = Q_L − Q_C = 70 − 15 = 55 var\nS_T = √(60² + 55²) = 81.39 VA\nPF = P_T / S_T = 0.74, φ = 42.3° (lagging)", fig: function(){ return figLoads(); } },
   { tag: "Calculation", q: "Slide 33. A load absorbs 4 kW at 120 V rms, 60 Hz and pf = 0.8 lagging. Find C that raises the pf to 0.95.", a: "Q₁ = P tan(cos⁻¹ 0.8) = 4000 × 0.75 = 3000 var\nQ₂ = P tan(cos⁻¹ 0.95) = 4000 × 0.3287 = 1315 var\nQ_C = Q₁ − Q₂ = 1685 var\nC = Q_C / (ω V²) = 1685 / (377 × 120²) = 310 μF", fig: function(){ return figPFC(); } },
-  { tag: "Calculation", q: "Z = 3 + j4 Ω. Find |Z| and φ. What is the power factor?", a: "|Z| = √(3² + 4²) = 5 Ω, φ = tan⁻¹(4/3) = 53.13°\nZ = 5∠53.13° Ω (inductive)\nPF = cos φ = R / |Z| = 0.6 lagging", fig: function(){ return figRLCser("R = 3 Ω", "X_L = 4 Ω", "X_C = 0"); } },
+  { tag: "Calculation", q: "Z = 3 + j4 Ω. Find |Z| and φ. What is the power factor?", a: "|Z| = √(3² + 4²) = 5 Ω, φ = tan⁻¹(4/3) = 53.13°\nZ = 5∠53.13° Ω (inductive)\nPF = cos φ = R / |Z| = 0.6 lagging", fig: function(){ return figRLCser("R = 3 Ω", "X_L = 4 Ω"); } },
   { tag: "Concept", q: "In the power triangle, which side is P, which is Q and which is S? Give the formulas.", a: "P is the horizontal side, Q is the vertical side and S is the hypotenuse.\nP = S cos φ, Q = S sin φ, S = √(P² + Q²), S = P + jQ", fig: function(){ return svg(P.w([[90, 118], [290, 118], [290, 34], [90, 118]]) + P.t(190, 136, "P (W)") + P.t(300, 80, "Q (var)", "start") + P.t(172, 66, "S (VA)", "end", "acc") + P.t(122, 112, "φ", "start", "acc")); } }
 ] };

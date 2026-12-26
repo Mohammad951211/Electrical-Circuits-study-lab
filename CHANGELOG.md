@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.20.0 (2026-12-26)
+- New "Final exam practice" on the chapter list: 20 multiple-choice questions in 20 minutes from Chapters 6, 8, 9, 11 and Motors, four from each. The fifth option is always "None of the above", and it is the right answer in up to three questions of a paper (`src/final.js`).
+- A running quiz or exam is kept on the device. After a refresh or the back button it can be continued from the chapter list. The back button and Quit ask first.
+- Typed answers: 1,250 is read as 1250, units such as Nm, deg and volts are accepted, and a text that is not a number gives a message instead of a wrong mark.
+- Drawings corrected: Examples 4.2, 9.3 and 11.1, the line-loss example, the two-current-source example, three examples of Chapter 1, the ground examples of Chapter 3, and the torque-speed line (the marked point is now at its real place). Impedance and power triangles are drawn to scale, and a capacitive triangle points down.
+- Quiz questions that needed a circuit from another question now carry their own values and drawing.
+- Text corrected: the stall-current explanation in Motors, the units in Example 1.3, and a note about Z_L in Example 11.1.
+
 ## 1.19.0 (2026-12-16)
 - New "Motor Lab" tab in the Electric Motors chapter, next to Study, Practice and Quiz. It is a 3D motor that students can turn, cut open and explode, with a name and a note for every part (click a part).
 - DC motor: choose PM, series, shunt or compound. Move the supply voltage and the load torque, or press No load, Half of stall and Hold the shaft. Speed, current, back EMF, power and efficiency update at once, with a graph and a moving operating point. A warning appears for stall and for a series motor with no load.

@@ -9,8 +9,8 @@
 8|1 mA flows through 10 kΩ. The |Rule: V = I R.\nApply: V = 1 mA × 10 kΩ = 10⁻³ × 10⁴ = 10 V.\nCheck: 10 mV, 0.1 V and 100 V use the wrong power of ten.
 9|60 V and 1 mA. The total power|Rule: P = E I.\nApply: P = 60 V × 1 mA = 60 mW.\nCheck: 60 W forgets m, 0.06 mW and 1 mW have the wrong factor.
 10|2 Ω, 4 Ω and 6 Ω are in series|Rule: RT = 2 + 4 + 6 = 12 Ω, then I = E / RT.\nApply: I = 24 V / 12 Ω = 2 A.\nCheck: 12 A divides by 2, 4 A uses the wrong sum, 1 A inverts the ratio.
-11|In that circuit the voltage on|Rule: V = I R.\nApply: V = 2 A × 6 Ω = 12 V.\nCheck: KVL: 2×2 + 2×4 + 12 = 4 + 8 + 12 = 24 V = E.
-12|In that circuit the total powe|Rule: PT = E I.\nApply: PT = 24 V × 2 A = 48 W.\nCheck: I² RT = 4 × 12 = 48 W gives the same value.
+11|2 Ω, 4 Ω and 6 Ω are in series|Rule: V = I R.\nApply: V = 2 A × 6 Ω = 12 V.\nCheck: KVL: 2×2 + 2×4 + 12 = 4 + 8 + 12 = 24 V = E.
+12|2 Ω, 4 Ω and 6 Ω are in series|Rule: PT = E I.\nApply: PT = 24 V × 2 A = 48 W.\nCheck: I² RT = 4 × 12 = 48 W gives the same value.
 13|One lamp of a series string bu|Rule: a series circuit has one path.\nApply: a burnt lamp opens the path, so the current is zero everywhere.\nCheck: no lamp can stay on, get brighter or receive half the voltage.
 14|In the voltage-divider rule, a|Rule: the same current flows in every series resistor, so V = I R.\nApply: a bigger R gets a bigger share of the voltage.\nCheck: the share is proportional to R, so a bigger R never gets less.
 15|The VDR for resistor Rx in ser|Rule: Vx = I Rx and I = E / RT.\nApply: Vx = E Rx / RT, the wanted resistor on top.\nCheck: E RT / Rx and E / Rx have the wrong units.
@@ -40,7 +40,7 @@
 39|Three 30 Ω resistors in parall|Rule: n equal resistors in parallel give R / n.\nApply: Req = 30 Ω / 3 = 10 Ω.\nCheck: 90 Ω is the series value, 30 Ω is one resistor, 3 Ω divides by 10.
 40|10 Ω, 20 Ω and 30 Ω in paralle|Rule: Geq = G1 + G2 + G3, Req = 1 / Geq.\nApply: Geq = 0.1 + 0.05 + 0.0333 = 0.1833 S, Req = 1 / 0.1833 = 5.455 Ω.\nCheck: the result is smaller than the smallest R (10 Ω).
 41|12 V is across 4 Ω in parallel|Rule: IT = V / Req.\nApply: Req = 4 × 12 / 16 = 3 Ω, IT = 12 V / 3 Ω = 4 A.\nCheck: KCL: 3 A + 1 A = 4 A.
-42|In that circuit the current in|Rule: I = V / R with V = 12 V.\nApply: I = 12 V / 4 Ω = 3 A.\nCheck: the 12 Ω branch takes 1 A, and 3 A + 1 A = 4 A.
+42|12 V is across 4 Ω in parallel|Rule: I = V / R with V = 12 V.\nApply: I = 12 V / 4 Ω = 3 A.\nCheck: the 12 Ω branch takes 1 A, and 3 A + 1 A = 4 A.
 43|One lamp of a parallel circuit|Rule: each parallel branch is a separate path.\nApply: a burnt lamp opens only its own branch.\nCheck: the others keep the same voltage, so their brightness does not change.
 44|Houses use parallel wiring bec|Rule: parallel branches share the same voltage and work independently.\nApply: one failing lamp does not stop the others.\nCheck: parallel wiring does not save wire and does not change the voltage.
 45|In the CDR for two resistors, |Rule: I1 = IT R2 / (R1 + R2).\nApply: the resistor in the numerator is the other one, not the one you want.\nCheck: this differs from the VDR.
@@ -54,10 +54,10 @@
 53|The method for series–parallel|Rule: slide 22 gives two steps.\nApply: first reduce to Req and find IT, then go back to find each part.\nCheck: the other lists do not describe the method.
 54|To find Req you start at|Rule: combine from the end of the circuit.\nApply: start at the far end and combine the series and parallel parts toward the source.\nCheck: do not start at the source or at the largest resistor.
 55|2 Ω in series with (6 Ω ∥ 3 Ω)|Rule: parallel first, then series.\nApply: 6 ∥ 3 = 18 / 9 = 2 Ω, then 2 Ω + 2 Ω = 4 Ω.\nCheck: 11 Ω adds everything, 2 Ω and 6 Ω use only one part.
-56|That circuit is on 8 V. The to|Rule: IT = E / Req.\nApply: IT = 8 V / 4 Ω = 2 A.\nCheck: 4 A divides by 2, 0.5 A inverts the ratio, 8 A is E.
-57|In that circuit the voltage on|Rule: V = I Req of the parallel part.\nApply: V = 2 A × 2 Ω = 4 V.\nCheck: KVL: 2 A × 2 Ω + 4 V = 8 V = E.
-58|In Example 3.7, R₅ + R₆ comes|Rule: reduce from the far end.\nApply: R5 + R6 are combined first.\nCheck: they are not left to the last step.
-59|In the challenge circuit on 24|Rule: IT = E / Req.\nApply: IT = 24 V / 8 Ω = 3 A.\nCheck: 8 A is Req, 192 A multiplies, 0.33 A inverts the ratio.
-60|In the challenge circuit, VAB |Rule: V = IT R.\nApply: VAB = 3 A × 2 Ω = 6 V.\nCheck: KVL: 6 V + 18 V = 24 V = E.
-61|In the challenge circuit, VBC |Rule: V = IT R.\nApply: VBC = 3 A × 6 Ω = 18 V.\nCheck: 6 V is VAB, 24 V is E, 8 V is Req.
+56|8 V feeds 2 Ω in series with (|Rule: IT = E / Req.\nApply: IT = 8 V / 4 Ω = 2 A.\nCheck: 4 A divides by 2, 0.5 A inverts the ratio, 8 A is E.
+57|8 V feeds 2 Ω in series with (|Rule: V = I Req of the parallel part.\nApply: V = 2 A × 2 Ω = 4 V.\nCheck: KVL: 2 A × 2 Ω + 4 V = 8 V = E.
+58|Req = {[(R₅ + R₆) ∥ R₄ ∥ R₃] +|Rule: reduce from the far end, starting with the innermost bracket.\nApply: R₅ and R₆ are in series, so R₅ + R₆ comes first.\nCheck: R₁ comes last. R₁ ∥ R₂ and R₂ + R₃ do not appear in the formula.
+59|In the circuit shown, E = 24 V|Rule: IT = E / Req.\nApply: IT = 24 V / 8 Ω = 3 A.\nCheck: 8 A is Req, 192 A multiplies, 0.33 A inverts the ratio.
+60|In the circuit shown, IT = 3 A|Rule: V = IT R.\nApply: VAB = 3 A × 2 Ω = 6 V.\nCheck: KVL: 6 V + 18 V = 24 V = E.
+61|In the circuit shown, IT = 3 A|Rule: V = IT R.\nApply: VBC = 3 A × 6 Ω = 18 V.\nCheck: 6 V is VAB, 24 V is E, 8 V is Req.
 62|After finding IT, the currents|Rule: after IT, work back through the circuit.\nApply: use Ohm's law, the CDR and KCL step by step.\nCheck: KVL alone, the ohmmeter alone or Req alone cannot give every branch current.

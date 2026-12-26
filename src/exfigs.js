@@ -42,26 +42,40 @@ function fSer(E, labs, type){
 // parallel branches of one element each on a source (type r | cap | ind)
 function fPar(top, labs, type){
   var n = labs.length, xs = [], i, s; for (i = 0; i < n; i++) xs.push(XL + 38 + (XR - XL - 50) * (n === 1 ? 0.5 : i / (n - 1)));
-  s = vrun(XL, YT, YB, [top.indexOf("A") > 0 ? { t: "isrc", c: YM, dir: "u", lab: top, side: "l" } : B(top)]) + hrun(YT, XL, XR, []) + hrun(YB, XR, XL, []);
+  s = vrun(XL, YT, YB, [top.indexOf("A") > 0 ? { t: "isrc", c: YM, dir: "u", lab: top, side: "l" } : B(top)]) + hrun(YT, XL, xs[n - 1], []) + hrun(YB, xs[n - 1], XL, []);
   var d = [];
   xs.forEach(function(x, k){
     var it = type === "r" || !type ? R_(labs[k], YM, "r", { off: 10 }) : { t: type, c: YM, lab: labs[k], side: "r" };
-    s += vrun(x, YT, YB, [it]); if (k < n - 1 || x < XR) d.push([x, YT], [x, YB]);
+    s += vrun(x, YT, YB, [it]); if (k < n - 1) d.push([x, YT], [x, YB]);
   });
   return svg(s + dots(d.filter(function(p){ return p[0] < XR; })));
 }
 // R1 in series with R2 // R3 (any element type)
 function fSP(E, R1, R2, R3, type){
-  var el = function(l, side){ return type ? { t: type, c: YM, lab: l, side: side } : R_(l, YM, side, { off: 10 }); };
+  var el = function(l, side){ if (side === "r") l = String(l).replace(" = ", " =|"); return type ? { t: type, c: YM, lab: l, side: side } : R_(l, YM, side, { off: 10 }); };
   var top = type ? { t: type, c: 135, lab: R1, side: "t" } : R_(R1, 135, "t");
   return svg(vrun(XL, YT, YB, [B(E)]) + hrun(YT, XL, XR, [top]) + vrun(215, YT, YB, [el(R2, "l")]) + vrun(XR, YT, YB, [el(R3, "r")]) + hrun(YB, XR, XL, []) + dots([[215, YT], [215, YB]]));
+}
+// current source with RS in parallel and open terminals a, b
+function fIsrcAB(I, R){
+  return svg(vrun(XL, YT, YB, [{ t: "isrc", c: YM, dir: "u", lab: I, side: "l" }]) + hrun(YT, XL, XR, []) + hrun(YB, XR, XL, []) + vrun(190, YT, YB, [R_(R, YM, "r", { off: 10 })]) + dots([[190, YT], [190, YB]]) + termAB(XR, YT, YB));
+}
+// Example 6.9: L1 // (L2 + [(L4 + L5) // L3] + L6)
+function fEx69(){
+  var L = function(l, c, side){ return { t: "ind", c: c, lab: l, side: side }; };
+  return svg(hrun(YT, 48, 290, [L("L₂ = 1 H", 152, "t"), L("L₄ = 1 H", 246, "t")]) + hrun(YB, 290, 48, [L("L₆ = 1 H", 152, "b")]) + vrun(108, YT, YB, [L("L₁ =|3 H", YM, "l")]) + vrun(202, YT, YB, [L("L₃ =|2 H", YM, "l")]) + vrun(290, YT, YB, [L("L₅ =|1 H", YM, "r")]) + dots([[108, YT], [108, YB], [202, YT], [202, YB]]) + P.term(48, YT) + P.term(48, YB));
+}
+// motor current against load torque (values of the example in the motors file)
+function fTI(){
+  var x0 = 80, y0 = 128;
+  return svg(P.w([[x0, 24], [x0, y0], [316, y0]]) + '<polyline class="wave" points="' + x0 + ',98 290,44"/>' + P.t(x0 - 6, 102, "100 mA", "end", "acc") + '<line class="dash" x1="290" y1="44" x2="290" y2="128"/><circle cx="290" cy="44" r="4" class="mesh"/>' + P.t(298, 48, "I = ?", "start", "acc") + P.t(290, 144, "100 in·oz (stall)", "middle", "acc") + P.t(x0 + 6, 20, "I", "start") + P.t(320, y0 + 4, "T", "start"));
 }
 // voltage divider with node labels; gnd = "bottom" (negative terminal) or "mid" (point b)
 function fDiv(E, R1, R2, gnd){
   var s = vrun(XL, YT, YB, [B(E)]) + hrun(YT, XL, XR, [R_(R1, 190, "t")]) + vrun(XR, YT, YB, [R_(R2, YM, "l")]) + hrun(YB, XR, XL, []);
-  s += P.t(XL + 22, YT - 8, "a", "middle", "sign") + P.t(XR + 12, YT + 4, "b", "start", "sign");
-  s += gnd === "mid" ? P.w([[XR, YM], [XR + 34, YM]]) + P.gnd(XR + 34, YM) : P.gnd(190, YB);
-  return svg(s + P.dot(XR, YM));
+  s += P.t(XL + 22, YT - 8, "a", "middle", "sign") + P.t(XR + 2, YT - 8, "b", "middle", "sign");
+  s += gnd === "mid" ? P.w([[XR, YT], [XR + 32, YT]]) + P.gnd(XR + 32, YT) : P.gnd(190, YB);
+  return svg(s + dots([[XL + 22, YT], [XR, YT]]));
 }
 // three vertical branches between a top and bottom wire; each branch = list of items (c is set here)
 function fBranches(b1, b2, b3, xs, labs){
@@ -86,14 +100,14 @@ function fACser(V, zs){
 }
 function fACpar(V, z1, z2){
   var mk = function(z, side){ return z[0] === "r" ? R_(z[1], YM, side, { off: 10 }) : { t: z[0], c: YM, lab: z[1], side: side }; };
-  return svg(vrun(XL, YT, YB, V ? [{ t: "acs", c: YM, lab: V, side: "r", off: 20 }] : []) + hrun(YT, XL, 280, []) + hrun(YB, 280, XL, []) + vrun(170, YT, YB, [mk(z1, "l")]) + vrun(250, YT, YB, [mk(z2, "r")]) + dots([[170, YT], [170, YB]]));
+  return svg(vrun(XL, YT, YB, V ? [{ t: "acs", c: YM, lab: V, side: "r", off: 20 }] : []) + hrun(YT, XL, 250, []) + hrun(YB, 250, XL, []) + vrun(170, YT, YB, [mk(z1, "l")]) + vrun(250, YT, YB, [mk(z2, "r")]) + dots([[170, YT], [170, YB]]));
 }
 // motor load with a power-factor capacitor in parallel
 function fPFC(P_, Q){
-  return svg(vrun(XL, YT, YB, [{ t: "acs", c: YM, lab: "V", side: "r", off: 20 }]) + hrun(YT, XL, 280, []) + hrun(YB, 280, XL, []) + vrun(170, YT, YB, [R_(P_, YM, "l", { len: 44 })]) + vrun(250, YT, YB, [{ t: "cap", c: YM, lab: Q, side: "r" }]) + dots([[170, YT], [170, YB]]));
+  return svg(vrun(XL, YT, YB, [{ t: "acs", c: YM, lab: "V", side: "r", off: 20 }]) + hrun(YT, XL, 250, []) + hrun(YB, 250, XL, []) + vrun(170, YT, YB, [R_(P_, YM, "l", { len: 44 })]) + vrun(250, YT, YB, [{ t: "cap", c: YM, lab: Q, side: "r" }]) + dots([[170, YT], [170, YB]]));
 }
 function fLine(V, RL, load){
-  return svg(vrun(XL, YT, YB, [{ t: "acs", c: YM, lab: V, side: "r", off: 20 }]) + hrun(YT, XL, XR, [R_(RL, 150, "t")]) + hrun(YB, XR, XL, [R_(RL, 150, "b")]) + vrun(XR, YT, YB, [R_(load || "load", YM, "l", { off: 10 })]));
+  return svg(vrun(XL, YT, YB, [{ t: "acs", c: YM, lab: V, side: "r", off: 20 }]) + hrun(YT, XL, XR, [R_(RL, 150, "t")]) + hrun(YB, XR, XL, []) + vrun(XR, YT, YB, [R_(load || "load", YM, "l", { off: 10 })]));
 }
 function fMatch2(rs, rl, n){
   var s = vrun(XL, YT, YB, [{ t: "acs", c: YM, lab: "e", side: "l" }]) + hrun(YT, XL, 158, [R_(rs, 118, "t")]) + hrun(YB, 158, XL, []);
@@ -126,7 +140,7 @@ function fTerm(E, R1, R2){
   E["2|P5"] = function(){ return fReal("V_S = 12 V", "R_S = 0.5 Ω", "R_L = 5.5 Ω"); };
   E["2|X14"] = function(){ return fNode([["6 A", "in"], ["2 A", "in"], ["5 A", "out"], ["I₄ = ?", "out"]]); };
   E["2|X15"] = function(){ return fBranches([B("E")], [R_("R₁", YM, "r", { off: 10 })], [R_("R₂", YM, "l", { off: 10 })], null, { a: 1, b: 1 }); };
-  E["2|X17"] = function(){ return svg(vrun(XL, YT, YB, [B("10 V")]) + hrun(YT, XL, 280, []) + hrun(YB, 280, XL, []) + vrun(170, YT, YB, [R_("R₁", YM, "r", { off: 10 })]) + vrun(250, YT, YB, [R_("R₂", YM, "r", { off: 10 })]) + dots([[XL, YT], [XL, YB], [170, YT], [170, YB]]) + P.t(XL - 4, YT - 8, "a", "end", "sign") + P.t(XL - 4, YB + 16, "b", "end", "sign")); };
+  E["2|X17"] = function(){ return svg(vrun(XL, YT, YB, [B("10 V")]) + hrun(YT, XL, 250, []) + hrun(YB, 250, XL, []) + vrun(170, YT, YB, [R_("R₁", YM, "r", { off: 10 })]) + vrun(250, YT, YB, [R_("R₂", YM, "r", { off: 10 })]) + dots([[XL, YT], [XL, YB], [170, YT], [170, YB]]) + P.t(XL - 4, YT - 8, "a", "end", "sign") + P.t(XL - 4, YB + 16, "b", "end", "sign")); };
   E["2|X18"] = function(){ return fReal("V_S = 12 V", "R_S = 2 Ω", null, true); };
   E["2|X20"] = function(){ return fIsrc("4 mA", "2.5 kΩ"); };
   E["2|X21"] = function(){ return fIsrc("4 mA", "5 kΩ"); };
@@ -144,14 +158,14 @@ function fTerm(E, R1, R2){
   E["3|X30"] = function(){ return fDiv("20 V", "6 kΩ", "4 kΩ", "mid"); };
   E["3|X32"] = function(){ return fPar("10 V", ["100 Ω", "100 Ω", "100 Ω", "100 Ω"]); };
   E["3|X34"] = function(){ return fSP("18 V", "3 Ω", "12 Ω", "6 Ω"); };
-  E["3|X35"] = function(){ return svg(vrun(XL, YT, YB, [B("30 V")]) + hrun(YT, XL, 280, []) + hrun(YB, 280, XL, []) + vrun(170, YT, YB, [R_("10 Ω", 62, "r", { off: 10 }), R_("20 Ω", 104, "r", { off: 10 })]) + vrun(250, YT, YB, [R_("15 Ω", 62, "r", { off: 10 }), R_("15 Ω", 104, "r", { off: 10 })]) + dots([[170, YT], [170, YB]]) + P.t(150, 20, "A", "middle", "acc") + P.t(230, 20, "B", "middle", "acc")); };
+  E["3|X35"] = function(){ return svg(vrun(XL, YT, YB, [B("30 V")]) + hrun(YT, XL, 250, []) + hrun(YB, 250, XL, []) + vrun(170, YT, YB, [R_("10 Ω", 62, "r", { off: 10 }), R_("20 Ω", 104, "r", { off: 10 })]) + vrun(250, YT, YB, [R_("15 Ω", 62, "r", { off: 10 }), R_("15 Ω", 104, "r", { off: 10 })]) + dots([[170, YT], [170, YB]]) + P.t(150, 20, "A", "middle", "acc") + P.t(230, 20, "B", "middle", "acc")); };
   // ---- chapter 4 ----
   E["4|P1"] = function(){ return fReal("E = 24 V", "R_S = 4 Ω", "R_L = 8 Ω"); };
   E["4|P2"] = function(){ return fIsrc("I_S = 2 A", "R_S = 15 Ω"); };
   E["4|P3"] = function(){ return svg(rect(XL, XR, YT, YB, { l: [B("E₁ = 9 V", "u")], t: [R_("R = 3 Ω", 190, "t")], r: [B("E₂ = 3 V", "d", "r")] })); };
-  E["4|P4"] = function(){ return fBranches([{ t: "isrc", c: 66, dir: "u", lab: "5 A", side: "l" }, R_("10 Ω", 106, "l", { off: 10 })], [{ t: "isrc", c: 66, dir: "d", lab: "2 A", side: "l" }, R_("10 Ω", 106, "l", { off: 10 })], [R_("R_L = 5 Ω", YM, "l", { off: 10 })], [XL, 190, XR]); };
+  E["4|P4"] = function(){ var xs = [66, 114, 200, 242, 296]; return svg(hrun(YT, xs[0], xs[4], []) + hrun(YB, xs[4], xs[0], []) + vrun(xs[0], YT, YB, [{ t: "isrc", c: YM, dir: "u", lab: "5 A", side: "l" }]) + vrun(xs[1], YT, YB, [R_("10 Ω", YM, "r", { off: 10 })]) + vrun(xs[2], YT, YB, [{ t: "isrc", c: YM, dir: "d", lab: "2 A", side: "l" }]) + vrun(xs[3], YT, YB, [R_("10 Ω", YM, "r", { off: 10 })]) + vrun(xs[4], YT, YB, [R_("R_L =|5 Ω", YM, "r", { off: 10 })]) + dots([[xs[1], YT], [xs[1], YB], [xs[2], YT], [xs[2], YB], [xs[3], YT], [xs[3], YB]])); };
   E["4|X36"] = function(){ return fReal("E = 12 V", "R_S = 3 Ω", "R_L = 6 Ω"); };
-  E["4|X37"] = function(){ return svg(rect(XL, XR, YT, YB, { l: [B("E = 8 V", "d")], t: [R_("R_S = 2 Ω", 190, "t")] }) + termAB(XR, YT, YB)); };
+  E["4|X37"] = function(){ return svg(vrun(XL, YT, YB, [B("E = 8 V", "d")]) + hrun(YT, XL, XR, [R_("R_S = 2 Ω", 190, "t")]) + hrun(YB, XR, XL, []) + termAB(XR, YT, YB)); };
   E["4|X38"] = function(){ return svg(rect(XL, XR, YT, YB, { l: [B("E₁ = 12 V", "u")], t: [Bc("E₂ = 5 V", "l", "t", 190)], r: [R_("R = 5 Ω", YM, "l")], b: [Bc("E₃ = 3 V", "l", "b", 190)] })); };
   E["4|X39"] = function(){ return fTwoSrc("E₁ = 12 V", "E₂ = 8 V", "R₁ = 2 Ω", "R₂ = 4 Ω", "R₃ = 4 Ω"); };
   E["4|X40"] = function(){ return fNodeCkt("E = 10 V", "R₁ = 2 Ω", "I_S = 2 A", "R₃ = 3 Ω", "u"); };
@@ -183,7 +197,7 @@ function fTerm(E, R1, R2){
   E["11|P3"] = function(){ return figXfmr("V_P = 120 V", "N_P = 600", "N_S = ?", "V_S = 12 V"); };
   E["11|P4"] = function(){ return figXfmr("V_P", "N_P", "N_S", "Z_L = 8 Ω"); };
   E["11|P5"] = function(){ return figXfmr("11 kV", "N_P", "N_S", "load", "100 A"); };
-  E["11|P6"] = function(){ return fLine("50 kW", "R = 2 Ω", "load"); };
+  E["11|P6"] = function(){ return fLine("50 kW", "R_line = 2 Ω (total)", "load"); };
   E["11|P7"] = function(){ return fMatch2("R_S = 800 Ω", "R_L = 8 Ω", "n = ?"); };
   // ---- motors ----
   E["M|P1"] = function(){ return figMotor("24 V", "R = 1.2 Ω", "V_bemf", "5 A"); };

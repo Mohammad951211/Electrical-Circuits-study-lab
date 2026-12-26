@@ -13,11 +13,11 @@ M("Thevenin","Thevenin's theorem is applied to the load branch. Which branch is 
 M("Thevenin","V_TH = 16 V and R_TH = 4 Ω. R_L = 4 Ω. What is the load voltage?","8 V",["16 V","4 V","2 V"],"V_L = 16 × 4 / (4 + 4) = 8 V."),
 M("Thevenin","Two networks have the same V_TH and R_TH. What is true for any load?","They give the same load current and voltage",["They contain the same resistors","They have the same internal power loss","They are both ideal sources"],"An equivalent circuit is equal only at its terminals."),
 M("Norton","Example 5.6. R_N = (R₁ // R₂ + R₃) // R₄ with 200, 200, 400 and 500 Ω. What is R_N?","250 Ω",["500 Ω","1300 Ω","100 Ω"],"(100 + 400) // 500 = 250 Ω."),
-M("Norton","Example 5.6. Why is I_N = I = 1 mA?","The short across a and b takes the whole source current",["The resistors are all equal","R_L is removed from the source","The source is turned off"],"The short has no resistance, so all of I flows through it."),
+M("Norton","A 1 mA current source is connected directly across the terminals a and b. Why is I_N = 1 mA?","The short across a and b takes the whole source current",["The resistors are all equal","R_L is removed from the source","The source is turned off"],"The short has no resistance, so all of I flows through it."),
 M("Norton","A Norton equivalent has I_N = 4 A and R_N = 4 Ω. What is the open-circuit voltage?","16 V",["1 V","8 V","0 V"],"V_ab = I_N R_N = 16 V."),
 M("Norton","In the Norton circuit, how is the load current found?","With the current divider rule",["With the voltage divider rule only","I_L = I_N always","I_L = I_N R_L"],"I_L = I_N R_N / (R_N + R_L)."),
 M("Maximum power","Book Table 5.1. V_S = 10 V and R_S = 30 Ω. What is P_L at R_L = 10 Ω?","0.625 W",["0.833 W","0.8 W","1 W"],"I = 10 / 40 = 0.25 A, P = 0.25² × 10 = 0.625 W."),
-M("Maximum power","Book Table 5.1. At which load does P_L reach 0.833 W?","R_L = 30 Ω",["R_L = 10 Ω","R_L = 50 Ω","R_L = 20 Ω"],"The peak is at R_L = R_S = 30 Ω."),
+M("Maximum power","V_S = 10 V and R_S = 30 Ω. At which load does P_L reach its maximum of 0.833 W?","R_L = 30 Ω",["R_L = 10 Ω","R_L = 50 Ω","R_L = 20 Ω"],"The peak is at R_L = R_S = 30 Ω."),
 M("Maximum power","At maximum power transfer, what is the load voltage?","V_TH / 2",["V_TH","Zero","2 V_TH"],"Equal resistors split V_TH in half."),
 M("Maximum power","R_TH = 8 Ω. Which load gives the maximum power?","8 Ω",["4 Ω","16 Ω","0 Ω"],"R_L = R_TH."),
 M("Maximum power","V_TH = 20 V and R_TH = 5 Ω. What is P_max?","20 W",["80 W","40 W","10 W"],"P_max = 20² / (4 × 5) = 20 W."),
@@ -43,7 +43,7 @@ M("Inductor","Example 6.8. E = 20 V, R = 45 Ω and R_w = 5 Ω. What is the stead
 M("Inductor","Example 6.8. W_L = 4 J and I = 0.4 A. What is L?","50 H",["25 H","20 H","10 H"],"L = 2W / I² = 8 / 0.16 = 50 H."),
 M("Inductor","Two inductors L₁ and L₂ are in parallel. What is L_eq?","L₁ L₂ / (L₁ + L₂)",["L₁ + L₂","L₁ − L₂","(L₁ + L₂) / 2"],"Inductors combine like resistors."),
 M("Inductor","Example 6.10. Three inductors of 40, 40 and 50 H give L_eq = 70 H. How are they connected?","The two 40 H in parallel, then in series with 50 H",["All three in series","All three in parallel","40 H and 50 H in parallel, then in series with 40 H"],"50 + 40 // 40 = 50 + 20 = 70 H."),
-M("Inductor","Example 6.9. Which value is L_eq of that network?","1.5 H",["3 H","9 H","0.5 H"],"(L₄ + L₅) // L₃ = 1 H. Add L₂ and L₆: 3 H. Then 3 H // L₁ (3 H) = 1.5 H."),
+M("Inductor","Example 6.9. L₁ = 3 H, L₂ = L₄ = L₅ = L₆ = 1 H and L₃ = 2 H in the circuit shown. What is L_eq?","1.5 H",["3 H","9 H","0.5 H"],"(L₄ + L₅) // L₃ = 1 H. Add L₂ and L₆: 3 H. Then 3 H // L₁ (3 H) = 1.5 H."),
 M("DC behaviour","A capacitor and an inductor are in a DC circuit for a long time. Which one has zero current?","The capacitor",["The inductor","Both","Neither"],"A charged capacitor blocks DC.")
 ]);
 MCQ["8"] = MCQ["8"].concat([

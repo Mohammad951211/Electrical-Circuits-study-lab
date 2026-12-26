@@ -1,7 +1,7 @@
 // ===== one explaining line at the start of every worked example: which rule is used and why =====
 var EXIDEA = {
 "1:1.1":"Idea: current is the charge that passes a point each second, so divide the charge by the time.",
-"1:1.3":"Idea: the resistance of a wire grows with its length and falls with its area, R = ρ l / A. Change cm² to m² first.",
+"1:1.3":"Idea: the resistance of a wire grows with its length and falls with its area, R = ρ l / A. Use one length unit for ℓ, A and ρ. Here everything is in cm.",
 "1:P1":"Idea: charge is current times time. Change the minutes to seconds first so that the unit is the coulomb.",
 "1:P2":"Idea: voltage is the work done on each coulomb of charge.",
 "1:P3":"Idea: conductance is how easily current passes. It is the reciprocal of resistance.",

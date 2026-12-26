@@ -41,7 +41,7 @@
 40|Example 6.8. W_L = 4 J and I =|Rule: W = ½ L I², so L = 2 W / I².\nApply: L = 2 × 4 J / (0.4 A)² = 8 / 0.16 = 50 H.\nCheck: 25 H forgets the 2, 20 H and 10 H are wrong arithmetic.
 41|Two inductors L₁ and L₂ are in|Rule: inductors combine like resistors.\nApply: in parallel L_eq = L1 L2 / (L1 + L2).\nCheck: L1 + L2 is the series value.
 42|Example 6.10. Three inductors |Rule: parallel first, then series.\nApply: 40 H // 40 H = 20 H, then 20 H + 50 H = 70 H.\nCheck: all three in series give 130 H, all three in parallel give less than 20 H.
-43|Example 6.9. Which value is L_|Rule: work from the far end.\nApply: (L4 + L5) // L3 = 1 H, adding L2 and L6 gives 3 H, then 3 H // 3 H = 1.5 H.\nCheck: 3 H and 9 H skip the last parallel step, 0.5 H is too small.
+43|Example 6.9. L₁ = 3 H, L₂ = L₄|Rule: work from the far end.\nApply: (L4 + L5) // L3 = 1 H, adding L2 and L6 gives 3 H, then 3 H // 3 H = 1.5 H.\nCheck: 3 H and 9 H skip the last parallel step, 0.5 H is too small.
 44|A capacitor and an inductor ar|Rule: in DC the capacitor blocks and the inductor passes.\nApply: after a long time the capacitor is charged and has zero current.\nCheck: the inductor passes the DC current, so it does not have zero current.
 45|The capacitance of a parallel-|Rule: C = ε A / d.\nApply: C is proportional to A, so a larger area gives a larger C.\nCheck: a larger gap d or a dielectric with a smaller ε reduces C.
 46|The plate gap of a capacitor i|Rule: C is proportional to 1 / d.\nApply: half the gap gives twice the capacitance.\nCheck: four times would need a quarter of the gap.

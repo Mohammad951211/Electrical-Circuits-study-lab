@@ -38,7 +38,7 @@ def cat(files): return "\n".join(rd(f) for f in files if os.path.exists(os.path.
 
 def build(test=False):
     version = rd("VERSION").strip()
-    lab = rd("src/lab.js").replace("//@@MCQ@@", cat(MCQ) + "\n" + why_js()).replace("//@@GENS@@", cat(GENS))
+    lab = rd("src/lab.js").replace("//@@MCQ@@", cat(MCQ) + "\n" + why_js()).replace("//@@GENS@@", cat(GENS)).replace("//@@FINAL@@", rd("src/final.js"))
     js = "\n".join([cat(FIGS), cat(CONTENT), cat(WATCH), cat(IDEAS), lab])
     fonts = "".join('@font-face{font-family:"%s";font-weight:%s;font-style:normal;font-display:swap;src:url(data:font/woff2;base64,%s) format("woff2")}\n' % (f, w, b64("assets/fonts/" + n)) for f, w, n in FONTS)
     css = fonts + rd("src/lab.css").replace("@@BACKDROP@@", "data:image/jpeg;base64," + b64("assets/backdrop.jpg"))

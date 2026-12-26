@@ -1,0 +1,45 @@
+// ---- final exam practice ----
+// NONEQ: question text -> a fourth wrong value. In up to three questions of a paper the correct value is left out and "None of the above" is the answer.
+var NONEQ = {
+  "A 100 μF capacitor is charged to 10 V. What is Q?": "0.1 μC",
+  "Four equal capacitors of 100 μF are in series. What is C_eq?": "200 μF",
+  "Example 6.5. C_eq = 450 μF on 60 V. What is the total charge?": "270 mC",
+  "Example 6.8. E = 20 V, R = 45 Ω and R_w = 5 Ω. What is the steady current?": "2.5 A",
+  "Example 6.8. W_L = 4 J and I = 0.4 A. What is L?": "5 H",
+  "An air capacitor has C = 20 pF. The plate area is tripled. The new capacitance is": "40 pF",
+  "Three 6 μF capacitors are in parallel. The equivalent capacitance is": "12 μF",
+  "Two inductors of 8 mH and 8 mH are in parallel. The equivalent inductance is": "2 mH",
+  "A wave has f = 60 Hz. What is ω?": "754 rad/s",
+  "A sine voltage has V_m = 170 V. What is the RMS value?": "85 V",
+  "Example 8.11. ω = 60 rad/s and L = 0.2 H. What is X_L?": "120 Ω",
+  "The rms current of a sine wave is 10 A. What is I_m?": "20 A",
+  "V_m = 100 V. What is the half-cycle average?": "31.8 V",
+  "(3 + j4) + (1 − j2) = ?": "4 − j2",
+  "10∠30° × 2∠20° = ?": "20∠25°",
+  "10∠30° ÷ 2∠20° = ?": "5∠1.5°",
+  "Two sine waves of 50 Hz are 60° apart. The time difference between them is": "10 ms",
+  "Z = 3 + j4 Ω. What is |Z|?": "12 Ω",
+  "R = 5 Ω and X_L = 12 Ω are in series. The magnitude |Z| is": "8.5 Ω",
+  "S = 100 VA and PF = 0.6. What is Q?": "30 var",
+  "Example 9.5. S_T = 81.39 VA and P_T = 60 W. What is the PF?": "0.92",
+  "Slide 33. Q₁ = 3000 var and Q₂ = 1315 var. What Q_C must the capacitor supply?": "2158 var",
+  "Z₁ = 3 + j4 Ω and Z₂ = 5 − j2 Ω are in series. Z_eq is": "8 − j2 Ω",
+  "Z = 10∠60° Ω. The resistance R is": "6 Ω",
+  "n = 2. V_P = 120 V. What is V_S?": "30 V",
+  "n = 2. I_P = 4 A. What is I_S?": "1 A",
+  "n = 2.5 and Z_L = 2 Ω. What is Z_P?": "1.25 Ω",
+  "N_P = 200, N_S = 800 and V_P = 24 V. The secondary voltage is": "384 V",
+  "A source has Z_S = 400 Ω and the load is 4 Ω. The turns ratio for maximum power is": "0.05",
+  "A transformer with n = 0.1 connects a 4 Ω speaker to an amplifier. The amplifier sees": "4000 Ω",
+  "A 230 V primary has 1000 turns. A secondary tap at 200 turns gives": "23 V",
+  "An auto-transformer has 400 turns across 230 V. A tap at 100 turns gives": "76.7 V",
+  "A 10 oz weight hangs from a 2 in pulley. What torque is needed?": "40 in·oz",
+  "A PM motor has T_stall = 2 N·m and ω_NL = 3000 rpm. The speed at maximum power is": "1000 rpm",
+  "A 60 Hz three-phase supply has phases whose peaks are separated in time by": "1.39 ms",
+  "How far apart are the windings of a three-phase generator?": "45°"
+};
+// questions that ask the same thing: only one of a group appears in a paper
+var SAMEQ = {};
+[["mM-3", "mM-34"], ["mM-4", "mM-31"], ["mM-7", "mM-44"], ["mM-8", "mM-36"], ["mM-9", "mM-37"], ["mM-26", "mM-38"], ["mM-27", "mM-39"], ["mM-28", "mM-40"], ["mM-29", "mM-43"], ["mM-1", "mM-30"], ["mM-2", "mM-35"],
+ ["m6-3", "m6-45", "m6-49"], ["m6-5", "m6-46"], ["m6-7", "m6-50", "m6-44"], ["m6-19", "m6-51"],
+ ["m11-2", "m11-32"], ["m11-4", "m11-33", "m11-31"], ["m11-22", "m11-40", "m11-38"], ["m11-25", "m11-43"], ["m8-11", "m8-12"]].forEach(function(g){ g.forEach(function(id){ SAMEQ[id] = g[0]; }); });

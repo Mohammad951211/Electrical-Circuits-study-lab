@@ -14,7 +14,7 @@
     "The loop is closed, so one current flows through the battery and the lamp.",
     "Ohm's law gives the current: I = E / R = 12 V / 6 Ω = 2 A.",
     "The power of the load is P = E I = 12 V × 2 A = 24 W.",
-    "Check: P = I² R = (2 A)² × 6 Ω = 24 W. Both results agree."], "I = 2 A, P = 24 W", function(){ return exSeries("E = 12 V", ["Lamp 6 Ω"]); });
+    "Check: P = I² R = (2 A)² × 6 Ω = 24 W. Both results agree."], "I = 2 A, P = 24 W", function(){ return svg(rect(XL, XR, YT, YB, { l: [B("E = 12 V")], r: [{ t: "lamp", c: YM, lab: "lamp 6 Ω", side: "l" }] }) + P.arr(150, 26, 200, 26, "I = ?", 175, 20)); });
   ex("1", "The basic circuit", "Why the lamp does not light", "A 9 V battery, a switch and a lamp are in one loop. The switch is closed, but one wire is cut. Will the lamp light? How much current flows?", "9 V battery, closed switch, cut wire", "state of the lamp and I", [
     "Look for a closed path from the battery back to the battery.",
     "The cut wire breaks the path, so the circuit is open even though the switch is closed.",
@@ -33,7 +33,7 @@
     "Write the prefixes as powers of ten: I = 2×10⁻³ A and R = 3.3×10³ Ω.",
     "Ohm's law gives the voltage drop: V = I R.",
     "V = (2×10⁻³ A)(3.3×10³ Ω) = 6.6 V.",
-    "Shortcut: mA × kΩ gives V directly. 2 × 3.3 = 6.6 V."], "V = 6.6 V", function(){ return exSeries("I = 2 mA", ["R 3.3 kΩ"]); });
+    "Shortcut: mA × kΩ gives V directly. 2 × 3.3 = 6.6 V."], "V = 6.6 V", function(){ return fLoop("E", "R = 3.3 kΩ", "2 mA"); });
   ex("1", "Voltage", "Work needed to move a charge", "How much work is needed to move 5 C of charge through a potential difference of 9 V?", "Q = 5 C, V = 9 V", "W", [
     "Voltage is work per unit charge: V = W / Q.",
     "Solve for the work: W = V Q.",
@@ -58,7 +58,7 @@
     "Ohm's law gives the voltage: V = I R.",
     "V = 5 A × 24 Ω = 120 V.",
     "Power: P = V I = 120 V × 5 A = 600 W.",
-    "Check: P = I² R = 25 × 24 = 600 W."], "V = 120 V, P = 600 W", function(){ return exSeries("E = 120 V", ["R 24 Ω"]); });
+    "Check: P = I² R = 25 × 24 = 600 W."], "V = 120 V, P = 600 W", function(){ return fLoop("E", "R = 24 Ω", "5 A"); });
   ex("1", "Ohm's law", "Find the resistance from a measurement", "A voltmeter reads 7.5 V across a resistor and an ammeter reads 25 mA. Find R. What is the new current if the voltage rises to 12 V?", "V = 7.5 V, I = 25 mA", "R and the new I", [
     "Ohm's law: R = V / I.",
     "R = 7.5 V / (25×10⁻³ A) = 300 Ω.",

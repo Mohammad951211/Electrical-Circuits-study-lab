@@ -1,6 +1,6 @@
 // ================= Chapter 11 (transformers) and Motors: figures and drawing questions =================
 CHAPTER_IDS.push("11", "M");
-function figXfmr(vp, np, ns, zl, ip){
+function figXfmr(vp, np, ns, zl, ip, is){
   var xp = 158, xs = 214, s = "";
   s += vrun(XL, YT, YB, [{ t: "acs", c: YM, lab: String(vp).replace(" = ", " =|"), side: "r", off: 22 }]) + hrun(YT, XL, xp, ip ? [] : []) + hrun(YB, xp, XL, []);
   s += run(xp, YT, xp, YB, [{ t: "ind", p: (YB - YT) / 2 }]) + run(xs, YB, xs, YT, [{ t: "ind", p: (YB - YT) / 2 }]);
@@ -8,6 +8,7 @@ function figXfmr(vp, np, ns, zl, ip){
   s += hrun(YT, xs, XR, []) + hrun(YB, XR, xs, []) + vrun(XR, YT, YB, [{ t: "r", c: YM, lab: zl, side: "l", off: 10 }]);
   s += P.t(xp - 18, 148, np, "end") + P.t(xs + 18, 148, ns, "start");
   if (ip) s += P.arr(100, 26, 140, 26, ip, 120, 20);
+  if (is) s += P.arr(238, 26, 278, 26, is, 258, 20);
   return svg(s);
 }
 function figMatch(n){
@@ -22,11 +23,14 @@ function figMotor(vin, r, eb, I){
   return svg(s);
 }
 function figTS(ts, wnl, mark){
-  var x0 = 70, y0 = 130, W = 250, H = 100, s = "";
+  // the marked point sits at its real place: speed fraction = 1 - T / T_stall (one half when no numbers are given)
+  var x0 = 70, y0 = 130, W = 250, H = 100, s = "", num = function(t){ var m = /([\d.]+) ?(?:in·oz|N·m)/.exec(String(t || "")); return m ? +m[1] : NaN; };
+  var f = 1 - num(mark) / num(ts); if (!(f >= 0 && f <= 1)) f = 0.5;
+  var xm = rnd(x0 + W * f), ym = rnd(y0 - H * (1 - f)), longT = String(ts).length > 10;
   s += '<line class="w" x1="' + x0 + '" y1="' + y0 + '" x2="' + (x0 + W + 10) + '" y2="' + y0 + '"/><line class="w" x1="' + x0 + '" y1="' + y0 + '" x2="' + x0 + '" y2="' + (y0 - H - 10) + '"/>';
   s += '<polyline class="wave" points="' + x0 + "," + (y0 - H) + " " + (x0 + W) + "," + y0 + '"/>';
-  s += P.t(x0 - 6, y0 - H + 4, ts, "end", "acc") + P.t(x0 + W, y0 + 16, wnl, "middle", "acc") + P.t(x0 - 6, 22, "T", "end") + P.t(x0 + W + 14, y0 + 4, "ω", "start");
-  if (mark) s += '<line class="dash" x1="' + (x0 + W / 2) + '" y1="' + y0 + '" x2="' + (x0 + W / 2) + '" y2="' + (y0 - H / 2) + '"/><circle cx="' + (x0 + W / 2) + '" cy="' + (y0 - H / 2) + '" r="4" class="mesh"/>' + P.t(x0 + W / 2 + 8, y0 - H / 2 - 8, mark, "start", "acc");
+  s += (longT ? P.t(x0 + 12, y0 - H, ts, "start", "acc") : P.t(x0 - 6, y0 - H + 4, ts, "end", "acc")) + P.t(String(wnl).length > 10 ? x0 + W + 26 : x0 + W, y0 + 16, wnl, String(wnl).length > 10 ? "end" : "middle", "acc") + P.t(x0 - 6, 22, "T", "end") + P.t(x0 + W + 14, y0 + 4, "ω", "start");
+  if (mark) s += '<line class="dash" x1="' + xm + '" y1="' + y0 + '" x2="' + xm + '" y2="' + ym + '"/><circle cx="' + xm + '" cy="' + ym + '" r="4" class="mesh"/>' + P.t(xm + 8, ym - 8, mark, "start", "acc");
   return svg(s);
 }
 function figWound(kind){

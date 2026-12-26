@@ -7,9 +7,12 @@
   }
   // triangle drawing for impedance and power triangles
   function fTri(h, v, hyp, ang){
-    var x0 = 100, y0 = 118, x1 = 270, y1 = 42;
-    return svg(P.w([[x0, y0], [x1, y0], [x1, y1], [x0, y0]]) + P.w([[x1 - 12, y0], [x1 - 12, y0 - 12], [x1, y0 - 12]]) +
-      P.t((x0 + x1) / 2, y0 + 17, h, "middle", "acc") + P.t(x1 + 8, (y0 + y1) / 2 + 4, v, "start", "acc") + P.t((x0 + x1) / 2 - 22, (y0 + y1) / 2 - 8, hyp, "end", "acc") + P.t(x0 + 36, y0 - 6, ang, "start"));
+    // drawn to scale; a negative vertical side (capacitive) points down
+    var nm = function(t){ var m = /= ?([−-]?)([\d.]+)/.exec(t); return m ? (m[1] ? -1 : 1) * m[2] : NaN; }, a = nm(h), b = nm(v), dn = b < 0, k = Math.min(170 / a, 80 / Math.abs(b));
+    if (!(k > 0)){ k = 1; a = 170; b = 76; }
+    var x0 = 100, x1 = rnd(x0 + a * k), y0 = dn ? 42 : 122, y1 = rnd(y0 - b * k), q = dn ? 12 : -12;
+    return svg(P.w([[x0, y0], [x1, y0], [x1, y1], [x0, y0]]) + P.w([[x1 - 12, y0], [x1 - 12, y0 + q], [x1, y0 + q]]) +
+      P.t((x0 + x1) / 2, dn ? y0 - 8 : y0 + 17, h, "middle", "acc") + P.t(x1 + 8, (y0 + y1) / 2 + 4, v, "start", "acc") + P.t((x0 + x1) / 2 - (dn ? 14 : 12), (y0 + y1) / 2 + (dn ? 16 : -8), hyp, "end", "acc") + P.t(x0 + (String(ang).length > 3 ? 18 : 26), dn ? y0 + 15 : y0 - 5, ang, "start"));
   }
   function loopAC(lab, el, I){
     return svg(rect(XL, XR, YT, YB, { l: [{ t: "acs", c: YM, lab: lab, side: "r", off: 20 }], r: [el] }) + (I ? P.arr(150, 26, 200, 26, I, 175, 20) : ""));
@@ -92,7 +95,7 @@
     "E = 100∠0° V, Z₁ = 4 kΩ, Z₂ = −j8 kΩ, Z₃ = 4 + j8 kΩ", "Z_eq, I₃",
     "Idea: combine the parallel pair first, then add the series part. The branch current follows from the total current with the current divider.",
     ["Z₂ ∥ Z₃ = Z₂ Z₃ / (Z₂ + Z₃) = (−j8)(4 + j8) / (−j8 + 4 + j8) = (64 − j32) / 4 = 16 − j8 kΩ.", "Z_eq = Z₁ + Z₂ ∥ Z₃ = 4 + 16 − j8 = 20 − j8 kΩ = 21.54∠−21.8° kΩ.", "Total current: I₁ = E / Z_eq = 100∠0° / 21.54∠−21.8° ≈ 4.64∠21.8° mA.", "Current divider: I₃ = I₁ Z₂ / (Z₂ + Z₃) = 4.64∠21.8° × (−j8) / 4 = 4.64∠21.8° × 2∠−90° ≈ 9.28∠−68.2° mA."],
-    "Z_eq = 21.54∠−21.8° kΩ, I₃ ≈ 9.28∠−68.2° mA", function(){ return svg(vrun(XL, YT, YB, [{ t: "acs", c: YM, lab: "E =|100∠0°|V", side: "l", off: 12 }]) + hrun(YT, XL, XR, [R_("Z₁ = 4 kΩ", 135, "t")]) + vrun(215, YT, YB, [{ t: "cap", c: YM, lab: "Z₂ = −j8 kΩ", side: "l" }]) + vrun(XR, YT, YB, [R_("Z₃|= 4 + j8 kΩ", YM, "l", { off: 10 })]) + hrun(YB, XR, XL, []) + dots([[215, YT], [215, YB]])); });
+    "Z_eq = 21.54∠−21.8° kΩ, I₃ ≈ 9.28∠−68.2° mA", function(){ return svg(vrun(XL, YT, YB, [{ t: "acs", c: YM, lab: "E =|100∠0°|V", side: "l", off: 12 }]) + hrun(YT, XL, XR, [R_("Z₁ = 4 kΩ", 135, "t")]) + vrun(215, YT, YB, [{ t: "cap", c: YM, lab: "Z₂ = −j8 kΩ", side: "l" }]) + vrun(XR, YT, YB, [R_("4 kΩ", 53, "l", { len: 30, off: 8 }), { t: "ind", c: 98, lab: "j8 kΩ", side: "l", off: 12 }]) + P.t(XR + 14, YM + 4, "Z₃", "start") + hrun(YB, XR, XL, []) + dots([[215, YT], [215, YB]])); });
   add("9", "9.4", "Series and parallel impedances", "Inductor voltage in a series-parallel circuit", "E = 40 sin(2t − 30°) V, R = 120 Ω, L = 10 H and C = 20 mF with L and C in parallel and R in series with them. Find the voltage across the inductor.",
     "e = 40 sin(2t − 30°) V, R = 120 Ω, L = 10 H, C = 20 mF, ω = 2 rad/s", "v_L(t)",
     "Idea: change everything to the phasor domain, find the parallel impedance of L and C, then use the voltage divider rule.",
@@ -112,7 +115,7 @@
     "E = 110 V, f = 60 Hz, lamps 5 × 100 W, heater R = 5 Ω and X_L = 5 Ω at 10 A, stove 6 kW at PF 0.75", "P_T, Q_T, S_T, PF, I, C, I′",
     "Idea: add the active powers and the reactive powers of all loads, then S_T gives PF and the current. A capacitor in parallel takes away reactive power Q_C = Q_T − P_T tan φ′, and it changes only Q, not P.",
     ["Lamps: P₁ = 5 × 100 = 500 W, Q₁ = 0.", "Heater: P₂ = I²R = 10² × 5 = 500 W and Q₂ = I²X_L = 10² × 5 = 500 var.", "Stove: P₃ = 6000 W, φ = cos⁻¹ 0.75 ≈ 41.4°, Q₃ = P₃ tan φ ≈ 5290 var.", "P_T = 500 + 500 + 6000 = 7000 W and Q_T = 0 + 500 + 5290 = 5790 var.", "S_T = √(7000² + 5790²) ≈ 9084.3 VA, PF = 7000 / 9084.3 ≈ 0.77 and φ ≈ 39.7°.", "Source current: I = S_T / E = 9084.3 / 110 ≈ 82.6 A, lagging by 39.7°.", "New angle: φ′ = cos⁻¹ 0.87 ≈ 29.5°, so Q_T′ = P_T tan φ′ = 7000 tan 29.5° ≈ 3960 var.", "Q_C = 5790 − 3960 = 1830 var, X_C = E² / Q_C = 110² / 1830 ≈ 6.61 Ω, C = 1 / (2π × 60 × 6.61) ≈ 400 μF.", "New current: I′ = P_T / (E cos φ′) = 7000 / (110 × 0.87) ≈ 73.1 A. The source current falls by 82.6 − 73.1 = 9.5 A."],
-    "P_T = 7000 W, Q_T = 5790 var, S_T = 9084.3 VA, PF ≈ 0.77, I = 82.6 A, C ≈ 400 μF, I′ ≈ 73.1 A", function(){ return svg(vrun(XL, YT, YB, [{ t: "acs", c: YM, lab: "E =|110 V", side: "l", off: 12 }]) + hrun(YT, XL, 280, []) + hrun(YB, 280, XL, []) + vrun(170, YT, YB, [R_("loads|7000 W|5790 var", YM, "r", { len: 44, off: 10 })]) + vrun(262, YT, YB, [{ t: "cap", c: YM, lab: "C = ?", side: "r" }]) + dots([[170, YT], [170, YB]])); });
+    "P_T = 7000 W, Q_T = 5790 var, S_T = 9084.3 VA, PF ≈ 0.77, I = 82.6 A, C ≈ 400 μF, I′ ≈ 73.1 A", function(){ return svg(vrun(XL, YT, YB, [{ t: "acs", c: YM, lab: "E =|110 V", side: "l", off: 12 }]) + hrun(YT, XL, 262, []) + hrun(YB, 262, XL, []) + vrun(170, YT, YB, [R_("loads|7000 W|5790 var", YM, "r", { len: 44, off: 10 })]) + vrun(262, YT, YB, [{ t: "cap", c: YM, lab: "C = ?", side: "r" }]) + dots([[170, YT], [170, YB]])); });
 
   // ---------------- chapter 11 ----------------
   add("11", "X106", "The transformer", "Why a transformer does not work on DC", "A transformer is connected to a battery through a switch. When the switch is closed, a voltmeter on the secondary jumps for an instant and then reads zero. Explain what is happening.",
@@ -133,7 +136,7 @@
   add("11", "11.1", "The ideal transformer", "Ideal transformer: all quantities", "An ideal transformer has N_P = 40 and N_S = 100. V_P = 50 V, I_P = 5 A and Z_L = 2 Ω. Find the turns ratio, the secondary voltage, the secondary current, the primary (reflected) impedance and the primary power.",
     "N_P = 40, N_S = 100, V_P = 50 V, I_P = 5 A, Z_L = 2 Ω", "n, V_S, I_S, Z_P, P_P",
     "Idea: the turns ratio n = N_S / N_P multiplies the voltage, divides the current and divides the load impedance by n². The power is the same on both sides.",
-    ["n = N_S / N_P = 100 / 40 = 2.5.", "V_S = n V_P = 2.5 × 50 = 125 V.", "I_S = I_P / n = 5 / 2.5 = 2 A.", "Z_P = Z_L / n² = 2 / 2.5² = 0.32 Ω.", "P_P = V_P I_P = 50 × 5 = 250 W, and P_S = V_S I_S = 125 × 2 = 250 W ✓ (the amplitude only)"],
+    ["n = N_S / N_P = 100 / 40 = 2.5.", "V_S = n V_P = 2.5 × 50 = 125 V.", "I_S = I_P / n = 5 / 2.5 = 2 A.", "Z_P = Z_L / n² = 2 / 2.5² = 0.32 Ω.", "P_P = V_P I_P = 50 × 5 = 250 W, and P_S = V_S I_S = 125 × 2 = 250 W ✓ (the amplitude only)", "Note: the book gives Z_L = 2 Ω as a separate value. V_S / I_S = 125 / 2 = 62.5 Ω, so it does not agree with V_S and I_S. The book values are kept here."],
     "n = 2.5, V_S = 125 V, I_S = 2 A, Z_P = 0.32 Ω, P = 250 W", function(){ return figXfmr("V_P = 50 V", "N_P = 40", "N_S = 100", "Z_L = 2 Ω", "I_P = 5 A"); });
   add("11", "11.2", "Step-up and step-down transformers", "Step-up or step-down?", "A transformer has 125 turns of secondary winding and 250 turns of primary winding. Find its turns ratio and say if it is step-up or step-down.",
     "N_S = 125, N_P = 250", "n and the type",

@@ -35,11 +35,11 @@
 34|V_TH = 16 V and R_TH = 4 Ω. R_|Rule: voltage divider.\nApply: V_L = V_TH R_L / (R_TH + R_L) = 16 V × 4 / 8 = 8 V.\nCheck: 16 V ignores R_TH, 4 V and 2 V are wrong ratios.
 35|Two networks have the same V_T|Rule: equivalence holds only at the terminals.\nApply: networks with the same V_TH and R_TH give the same load current and voltage.\nCheck: their inside resistors and internal losses can differ.
 36|Example 5.6. R_N = (R₁ // R₂ +|Rule: R_N = (R1 // R2 + R3) // R4.\nApply: 200 // 200 = 100 Ω, 100 + 400 = 500 Ω, 500 // 500 = 250 Ω.\nCheck: 500 Ω and 1300 Ω skip the parallel steps, 100 Ω is only the first step.
-37|Example 5.6. Why is I_N = I = |Rule: I_N is the short-circuit current.\nApply: the short has no resistance, so it takes the whole source current: I_N = I = 1 mA.\nCheck: equal resistors or turning the source off do not explain it.
+37|A 1 mA current source is conne|Rule: I_N is the short-circuit current.\nApply: the short has no resistance, so it takes the whole source current: I_N = I = 1 mA.\nCheck: equal resistors or turning the source off do not explain it.
 38|A Norton equivalent has I_N = |Rule: V_ab = I_N R_N.\nApply: V_ab = 4 A × 4 Ω = 16 V.\nCheck: 1 V divides, 8 V and 0 V are wrong.
 39|In the Norton circuit, how is |Rule: the Norton current splits between R_N and R_L.\nApply: I_L = I_N R_N / (R_N + R_L), the current divider rule.\nCheck: I_L = I_N ignores R_N, I_N R_L has the wrong unit.
 40|Book Table 5.1. V_S = 10 V and|Rule: P_L = I² R_L with I = V_S / (R_S + R_L).\nApply: I = 10 / 40 = 0.25 A, P_L = 0.25² × 10 = 0.625 W.\nCheck: 0.833 W is the maximum at 30 Ω.
-41|Book Table 5.1. At which load |Rule: the maximum is at R_L = R_S.\nApply: R_S = 30 Ω, so P_L = 0.833 W at R_L = 30 Ω.\nCheck: 10 Ω gives 0.625 W and 50 Ω gives 0.781 W.
+41|V_S = 10 V and R_S = 30 Ω. At |Rule: the maximum is at R_L = R_S.\nApply: R_S = 30 Ω, so P_L = 0.833 W at R_L = 30 Ω.\nCheck: 10 Ω gives 0.625 W and 50 Ω gives 0.781 W.
 42|At maximum power transfer, wha|Rule: equal resistors split V_TH in half.\nApply: at maximum power the load voltage is V_TH / 2.\nCheck: zero, V_TH and 2 V_TH do not match the divider.
 43|R_TH = 8 Ω. Which load gives t|Rule: R_L = R_TH.\nApply: R_TH = 8 Ω, so the load for maximum power is 8 Ω.\nCheck: 4 Ω, 16 Ω and 0 Ω do not match.
 44|V_TH = 20 V and R_TH = 5 Ω. Wh|Rule: P_max = V_TH² / (4 R_TH).\nApply: P_max = 20² / (4 × 5) = 400 / 20 = 20 W.\nCheck: 80 W forgets the 4, 40 W and 10 W are wrong arithmetic.

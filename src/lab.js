@@ -5,6 +5,7 @@ var CH_NAMES = { "1": "Basic Concepts", "2": "Basic Laws", "3": "Series–Parall
 var MCQ = {}; function M(topic, q, ok, wrong, why){ return { topic: topic, q: q, ok: ok, wrong: wrong, why: why }; }
 //@@MCQ@@
 //@@GENS@@
+//@@FINAL@@
 var S = { page: "dash", ch: "1", tab: "study", view: "learn", ti: 0 }; var CALC = {};
 var PR = { ch: "all", topic: "all", type: "mixed", q: null, done: false, ses: { n: 0, r: 0 }, last: null };
 var QZ = null;
@@ -107,12 +108,15 @@ function go(page, ch, tab, noPush){
 }
 function goBack(fromPop){
   var h = HIST.pop(); if (!h) return go("dash", null, null, true);
-  if (QZ && QZ.stage === "run") QZ = null;
+  if (QZ && QZ.stage === "run") QZ = null; // the saved copy stays and can be continued from the chapter list
   if (h.pr){ PR.ch = h.pr.ch; PR.topic = h.pr.topic; PR.type = h.pr.type; PR.q = null; PR.last = null; }
   S.ti = h.ti; S.view = h.view;
   go(h.page, h.ch, h.tab, true);
 }
-window.addEventListener("popstate", function(){ if (HIST.length) goBack(true); });
+window.addEventListener("popstate", function(){
+  if (QZ && QZ.stage === "run" && S.page === "quiz" && !confirm("Leave the " + (QZ.exam ? "exam" : "quiz") + "? You can continue it from the Chapters page.")){ try { history.pushState({ n: HIST.length }, ""); } catch (e) {} return; }
+  if (HIST.length) goBack(true);
+});
 
 var NAV = [["dash", "Chapters"], ["progress", "My progress"]];
 function addBack(){
@@ -193,10 +197,11 @@ function pDash(){
   if (showLanding()) return pWelcome();
   var s = allStats(), w = weak(), h = "";
   if (STORE.help) h += '<section class="card howto"><h2 class="sh">How to use Circuit Hub</h2><ol><li><b>Pick a chapter</b> from the cards below.</li><li><b>Study:</b> pick a topic, read it and press Watch to see the animation.</li><li><b>Examples:</b> worked examples of the topic, one step at a time.</li><li><b>Practice:</b> questions with the solution after every answer.</li><li><b>Quiz:</b> test one topic or the whole chapter.</li></ol><p class="mut">Your progress is saved on this device only. Each answer shows its source in the book or the slides.</p><button class="btn sm ghost" data-a="hidehelp">Hide this</button></section>';
+  h += runCard();
   var f = s.total ? s.seen / s.total : 0;
   h += '<section class="card trace"><div class="trace-top"><h1>' + (STORE.name ? "Hello, " + esc2(STORE.name.split(" ")[0]) : "Dashboard") + '</h1><div class="read"><b>' + s.seen + "</b> of " + s.total + " questions seen</div></div>" + trace(f, s.seen + " of " + s.total + " questions seen") + "</section>";
   h += '<div class="stats">' + stat(s.n, "Answers given") + stat(s.acc == null ? "–" : s.acc + "%", "Accuracy") + stat(streak(), "Day streak") + stat(CHAPTER_IDS.length, "Chapters") + "</div>";
-  h += '<div class="row exhead"><h2 class="sh">Chapters</h2><button class="btn sm" data-a="goexam">Take an exam</button></div><div class="chgrid">' + CHAPTER_IDS.map(function(c){ var x = chStats(c); return '<section class="card chc">' + ring(x.acc, "Accuracy " + (x.acc == null ? "none" : x.acc + "%")) + "<div><h3>" + chL(c) + "</h3><p>" + CHAPTERS[c].title + '</p><p class="mut">' + x.seen + " of " + x.total + " questions seen</p>" + bar(Math.round(100 * x.seen / x.total)) +
+  h += '<section class="card fincard"><h2 class="sh">Final exam practice</h2><p>Chapters 6, 8, 9, 11 and Motors. 20 multiple-choice questions in 20 minutes, with "None of the above" as the last option. The solutions appear at the end.</p><div class="row"><button class="btn" data-a="startfinal">Start final exam practice</button></div></section><div class="row exhead"><h2 class="sh">Chapters</h2><button class="btn sm ghost" data-a="goexam">Choose chapters for an exam</button></div><div class="chgrid">' + CHAPTER_IDS.map(function(c){ var x = chStats(c); return '<section class="card chc">' + ring(x.acc, "Accuracy " + (x.acc == null ? "none" : x.acc + "%")) + "<div><h3>" + chL(c) + "</h3><p>" + CHAPTERS[c].title + '</p><p class="mut">' + x.seen + " of " + x.total + " questions seen</p>" + bar(Math.round(100 * x.seen / x.total)) +
     '<div class="row">' + tabsFor(c).map(function(t, k){ return '<button class="btn sm' + (k ? " ghost" : "") + '" data-a="study" data-v="' + c + '" data-t="' + t[0] + '">' + t[1] + "</button>"; }).join("") + '</div></div></section>'; }).join("") + "</div>";
   h += '<div class="grid2"><section class="card"><h2 class="sh">Needs work</h2>' + (w.length ? w.map(function(x){ return '<div class="wk"><span><b>' + x.topic + "</b> · " + chL(x.ch) + '</span><span>' + x.acc + '%</span><button class="btn sm ghost" data-a="praction" data-v="' + x.ch + "|" + x.topic + '">Practise</button></div>'; }).join("") : '<p class="mut">Topics below 70% appear here after a few answers.</p>') + '</section><section class="card"><h2 class="sh">Badges</h2><div class="badges">' + badges().map(function(b){ return '<div class="bdg ' + (b[2] ? "on" : "") + '" title="' + b[1] + '"><b>' + b[0] + "</b><span>" + b[1] + "</span></div>"; }).join("") + "</div></section></div>";
   $("page").innerHTML = h;
@@ -417,20 +422,30 @@ function feedback(q, st){
 var SIPF = { p: 1e-12, n: 1e-9, u: 1e-6, "µ": 1e-6, "μ": 1e-6, m: 1e-3, k: 1e3, K: 1e3, M: 1e6 };
 var BASEU = ["rad/s", "var", "VA", "Hz", "A", "V", "Ω", "W", "J", "C", "F", "H", "S", "°"];
 function splitUnit(u){ u = String(u || "").replace(/ohms?/i, "Ω"); if (BASEU.indexOf(u) >= 0 || !u) return [1, u]; var p = u.charAt(0); if (SIPF[p] && BASEU.indexOf(u.slice(1)) >= 0) return [SIPF[p], u.slice(1)]; return [1, u]; }
+var UWORD = { deg: "°", degs: "°", degree: "°", degrees: "°", volt: "V", volts: "V", amp: "A", amps: "A", ampere: "A", amperes: "A", watt: "W", watts: "W", hertz: "Hz", percent: "%", farad: "F", henry: "H" };
+function plainU(u){ return String(u || "").replace(/[·.*×⋅•-]/g, "").toLowerCase(); }
 function parseNum(s, unit){
-  s = String(s).trim().replace(",", ".").replace(/\s+/g, "").replace(/ohms?/i, "Ω");
+  // 1,250 is one thousand two hundred fifty; 0,5 is one half. The long minus sign is accepted.
+  s = String(s).trim().replace(/[−–]/g, "-").replace(/\s+/g, "").replace(/ohms?/i, "Ω");
+  s = /^[-+]?[1-9]\d{0,2}(?:,\d{3})+(?!\d)/.test(s) ? s.replace(/,/g, "") : s.replace(",", ".");
   var m = /^([-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?)(.*)$/.exec(s); if (!m) return NaN;
   var x = parseFloat(m[1]), rest = m[2]; if (!rest) return x;
+  rest = UWORD[rest.toLowerCase()] || rest;
   var qu = splitUnit(unit), ru = splitUnit(rest);
   if (ru[1] === qu[1] && rest !== ru[1] || rest === qu[1]) return x * ru[0] / qu[0];
   if (rest.length === 1 && SIPF[rest]) return x * SIPF[rest] / qu[0];
-  if (rest === String(unit)) return x;
+  if (rest === String(unit) || plainU(rest) === plainU(unit)) return x;
   return NaN;
 }
 function isRight(g, a){ if (!isFinite(g)) return false; if (a === 0) return Math.abs(g) < 1e-9; return Math.abs(g - a) <= Math.abs(a) * 0.015 + 1e-12; }
+function numWarn(){
+  var i = $("numIn"), p = $("numWarn"); if (!i) return; i.setAttribute("aria-invalid", "true");
+  if (!p){ p = document.createElement("p"); p.id = "numWarn"; p.className = "msg"; p.setAttribute("role", "alert"); i.parentNode.parentNode.insertBefore(p, i.parentNode.nextSibling); }
+  p.textContent = "Write the answer as a number, for example 0.3 or 1250."; i.focus();
+}
 function check(){
   var q = PR.q, v = $("numIn").value, g = parseNum(v, q.unit);
-  if (!isFinite(g)){ $("numIn").setAttribute("aria-invalid", "true"); $("numIn").placeholder = "Enter a number"; return; }
+  if (!isFinite(g)){ numWarn(); return; }
   var ok = isRight(g, q.ans); PR.done = true; PR.res = { ok: ok, val: v }; PR.ses.n++; if (ok) PR.ses.r++; record(q.d, ok); drawQ();
 }
 
@@ -462,7 +477,7 @@ function pickItems(all, n){
 function startQuiz(){
   QZN = +$("qn").value; QZCH = S.ch;
   var qs = shuffle(pickItems(quizPool(), QZN)).map(instantiate);
-  QZ = { stage: "run", qs: qs, i: 0, ans: [], ch: QZCH, topic: curTopic(), t0: Date.now() }; go("quiz");
+  QZ = { stage: "run", qs: qs, i: 0, ans: [], ch: QZCH, topic: curTopic(), t0: Date.now() }; saveRun(); go("quiz");
 }
 // ---------- exam: one test over several chapters ----------
 var EX = { chs: CHAPTER_IDS.slice(), n: 20, timer: true };
@@ -490,7 +505,33 @@ function startExam(){
   if (!EX.chs.length) return;
   QZCH = S.ch; var N = Math.min(EX.n, examAvail(EX.chs)), qs = shuffle(examPick(EX.chs, N)).map(instantiate);
   QZ = { stage: "run", qs: qs, i: 0, ans: [], ch: "exam", chs: CHAPTER_IDS.filter(function(c){ return EX.chs.indexOf(c) >= 0; }), topic: "all", exam: true, lim: EX.timer ? qs.length * 60 : 0, t0: Date.now() };
-  track("exam-start", "Exam started", true); go("quiz");
+  saveRun(); track("exam-start", "Exam started", true); go("quiz");
+}
+// ---------- final exam practice: the final chapters only, multiple choice, last option "None of the above" ----------
+var FINAL = { chs: ["6", "8", "9", "11", "M"], n: 20 };
+function finalPick(){
+  var order = shuffle(FINAL.chs), per = Math.floor(FINAL.n / order.length), out = [];
+  order.forEach(function(c){
+    var seen = {}, k = 0;
+    shuffle(POOL[c].filter(function(d){ return d.kind === "mcq"; })).forEach(function(d){
+      if (k >= per) return; var g = SAMEQ[d.id] || d.id; if (seen[g]) return; seen[g] = 1; k++; out.push(d);
+    });
+  });
+  return shuffle(out);
+}
+function finalQ(d, none){
+  var q = instantiate(d), m = d.ref, x = NONEQ[m.q], E = "None of the above";
+  if (none && x){ q.opts = shuffle(m.wrong.concat([x])).concat([E]); q.correct = 4; q.why = m.why + "\nThe correct value, " + m.ok + ", is not in the list, so the answer is E."; }
+  else { q.opts = shuffle([m.ok].concat(m.wrong)).concat([E]); q.correct = q.opts.indexOf(m.ok); }
+  q.opts = q.opts.map(function(o, i){ return "ABCDE".charAt(i) + ".  " + o; });
+  return q;
+}
+function startFinal(){
+  var ds = finalPick(), can = shuffle(ds.filter(function(d){ return NONEQ[d.ref.q]; })).slice(0, 3).map(function(d){ return d.id; });
+  QZCH = FINAL.chs.indexOf(S.ch) >= 0 ? S.ch : "6";
+  var qs = ds.map(function(d){ return finalQ(d, can.indexOf(d.id) >= 0); });
+  QZ = { stage: "run", qs: qs, i: 0, ans: [], ch: "exam", chs: FINAL.chs.slice(), topic: "all", exam: true, fin: true, lim: qs.length * 60, t0: Date.now() };
+  saveRun(); track("final-start", "Final exam practice started", true); go("quiz");
 }
 function drawQuiz(){
   var q = QZ.qs[QZ.i], st = QZ.cur || {};
@@ -516,7 +557,7 @@ function submitCur(){
   QZ.ans.push({ picked: st.picked, val: v, ok: ok }); record(q.d, ok); QZ.cur = null; QZ.i++;
 }
 function finishQuiz(){
-  var sc = QZ.ans.filter(function(a){ return a.ok; }).length; QZ.stage = "result"; QZ.score = sc; track(QZ.exam ? "exam-done" : "quiz-done", QZ.exam ? "Exam finished" : "Quiz finished", true); QZ.secs = Math.round((Date.now() - QZ.t0) / 1000);
+  var sc = QZ.ans.filter(function(a){ return a.ok; }).length; QZ.stage = "result"; QZ.score = sc; dropRun(); track(QZ.exam ? "exam-done" : "quiz-done", QZ.exam ? "Exam finished" : "Quiz finished", true); QZ.secs = Math.round((Date.now() - QZ.t0) / 1000);
   if (QZ.lim) QZ.secs = Math.min(QZ.secs, QZ.lim);
   var rec = { ch: QZ.ch, topic: QZ.topic, score: sc, total: QZ.qs.length, date: today() }; if (QZ.exam) rec.chs = QZ.chs; STORE.quizzes.push(rec); saveStore();
   render();
@@ -526,8 +567,33 @@ function examExpire(){
   submitCur(); while (QZ.i < QZ.qs.length){ QZ.ans.push({ picked: null, val: null, ok: false }); QZ.i++; }
   QZ.timeUp = true; finishQuiz();
 }
+// a running quiz is kept on the device, so a refresh, the back button or a closed tab does not lose it
+var RUNKEY = "circuithub-run";
+function saveRun(){
+  try {
+    if (!QZ || QZ.stage !== "run"){ localStorage.removeItem(RUNKEY); return; }
+    var o = {}; for (var k in QZ) if (k !== "qs" && k !== "cur") o[k] = QZ[k];
+    o.qs = QZ.qs.map(function(q){ var c = {}; for (var j in q) if (j !== "d") c[j] = q[j]; c.id = q.d.id; c.c = q.d.ch; return c; });
+    localStorage.setItem(RUNKEY, JSON.stringify(o));
+  } catch (e) {}
+}
+function dropRun(){ try { localStorage.removeItem(RUNKEY); } catch (e) {} }
+function savedRun(){
+  try {
+    var o = JSON.parse(localStorage.getItem(RUNKEY) || "null"); if (!o || o.stage !== "run" || !o.qs || o.i >= o.qs.length) return null;
+    var age = (Date.now() - o.t0) / 1000; if (age > 86400 || (o.lim && age >= o.lim)){ dropRun(); return null; }
+    for (var i = 0; i < o.qs.length; i++){ var q = o.qs[i], d = (POOL[q.c] || []).filter(function(x){ return x.id === q.id; })[0]; if (!d){ dropRun(); return null; } q.d = d; }
+    return o;
+  } catch (e) { return null; }
+}
+function runCard(){
+  var o = savedRun(); if (!o) return "";
+  return '<section class="card runcard"><h2 class="sh">Unfinished ' + (o.exam ? "exam" : "quiz") + "</h2><p>Question " + (o.i + 1) + " of " + o.qs.length + (o.lim ? ". The timer is still running." : ".") + '</p><div class="row"><button class="btn" data-a="resumeq">Continue</button><button class="btn ghost" data-a="dropq">Discard</button></div></section>';
+}
 function qnext(){
-  submitCur();
+  var cq = QZ.qs[QZ.i], ci = $("numIn");
+  if (cq.kind === "num" && ci && ci.value.trim() && !isFinite(parseNum(ci.value, cq.unit))){ numWarn(); return; }
+  submitCur(); saveRun();
   if (QZ.i >= QZ.qs.length) finishQuiz(); else render();
 }
 function examBreakdown(){
@@ -540,7 +606,7 @@ function examBreakdown(){
   return '<section class="card"><h2 class="sh">Result by chapter</h2>' + rows + "</section>";
 }
 function drawResult(){
-  var p = Math.round(100 * QZ.score / QZ.qs.length), h = '<h1 class="ph">' + (QZ.exam ? "Exam result" : "Quiz result") + "</h1>" + (QZ.timeUp ? '<p class="mut">Time was up. Questions not reached count as unanswered.</p>' : "") + '<section class="card res"><div class="big">' + QZ.score + " / " + QZ.qs.length + "</div><div>" + p + "% · " + Math.floor(QZ.secs / 60) + " min " + (QZ.secs % 60) + ' s</div>' + bar(p, p >= 80 ? "ok" : p < 50 ? "low" : "") + '<div class="row"><button class="btn" data-a="againquiz">' + (QZ.exam ? "New exam" : "New quiz") + '</button><button class="btn ghost" data-a="go" data-v="dash">Dashboard</button></div></section>' + examBreakdown() + '<h2 class="sh">Review</h2>';
+  var p = Math.round(100 * QZ.score / QZ.qs.length), h = '<h1 class="ph">' + (QZ.fin ? "Final exam practice result" : QZ.exam ? "Exam result" : "Quiz result") + "</h1>" + (QZ.timeUp ? '<p class="mut">Time was up. Questions not reached count as unanswered.</p>' : "") + '<section class="card res"><div class="big">' + QZ.score + " / " + QZ.qs.length + "</div><div>" + p + "% · " + Math.floor(QZ.secs / 60) + " min " + (QZ.secs % 60) + ' s</div>' + bar(p, p >= 80 ? "ok" : p < 50 ? "low" : "") + '<div class="row"><button class="btn" data-a="againquiz">' + (QZ.exam ? "New exam" : "New quiz") + '</button><button class="btn ghost" data-a="go" data-v="dash">Dashboard</button></div></section>' + examBreakdown() + '<h2 class="sh">Review</h2>';
   h += QZ.qs.map(function(q, i){ var a = QZ.ans[i], right = q.kind === "mcq" ? q.opts[q.correct] : nn(q.ans) + " " + q.unit, mine = q.kind === "mcq" ? (a.picked == null ? "no answer" : q.opts[a.picked]) : (a.val || "no answer");
     return '<section class="card rv ' + (a.ok ? "good" : "bad") + '"><div class="qmeta"><span class="chip">' + (a.ok ? "Correct" : "Wrong") + '</span><span class="chip alt">' + (QZ.exam ? chL(q.d.ch) + " · " : "") + q.d.topic + '</span></div><div class="qtext2">' + (i + 1) + ". " + esc2(q.text) + "</div>" + (q.fig && !a.ok ? fig(q.fig) : "") + '<p><b>Your answer:</b> ' + esc2(mine) + "</p>" + (a.ok ? "" : "<p><b>Correct answer:</b> " + esc2(right) + "</p>") + stepsOf(q.kind === "mcq" ? q.why : q.sol, right) + srcLine(q) + "</section>"; }).join("");
   $("page").innerHTML = h;
@@ -611,11 +677,14 @@ document.addEventListener("click", function(e){
   else if (a === "next") nextPractice();
   else if (a === "startquiz") startQuiz();
   else if (a === "startexam") startExam();
+  else if (a === "startfinal") startFinal();
+  else if (a === "resumeq"){ var sr = savedRun(); if (sr){ QZ = sr; go("quiz"); } else render(); }
+  else if (a === "dropq"){ QZ = null; dropRun(); render(); }
   else if (a === "exall"){ EX.chs = CHAPTER_IDS.slice(); rQuizTab(); }
   else if (a === "exclear"){ EX.chs = []; rQuizTab(); }
   else if (a === "goexam"){ S.ti = -1; go("study", QZCH, "quiz"); var ec = $("examcard"); if (ec) ec.scrollIntoView(); }
   else if (a === "qnext") qnext();
-  else if (a === "quitquiz"){ QZ = null; render(); }
+  else if (a === "quitquiz"){ if (!confirm("Quit the " + (QZ && QZ.exam ? "exam" : "quiz") + "? The answers given so far will not get a result.")) return; QZ = null; dropRun(); render(); }
   else if (a === "hidehelp"){ STORE.help = 0; saveStore(); render(); }
   else if (a === "sheet"){ go("sheet", v); }
   else if (a === "fx"){ fxToggle(); }

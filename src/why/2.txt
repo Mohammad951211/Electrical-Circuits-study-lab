@@ -47,11 +47,11 @@
 46|As the load current of a real |Rule: Vab = VS − I RS.\nApply: more current gives a larger I RS, so the terminal voltage falls.\nCheck: it cannot rise or stay the same unless RS = 0.
 47|VS = 9 V, RS = 0.5 Ω and RL = |Rule: I = VS / (RS + RL).\nApply: I = 9 V / (0.5 Ω + 4 Ω) = 9 / 4.5 = 2 A.\nCheck: 18 A ignores RL, 2.25 A ignores RS, 1 A is wrong arithmetic.
 48|VS = 9 V, RS = 0.5 Ω and RL = |Rule: Vab = I RL.\nApply: Vab = 2 A × 4 Ω = 8 V.\nCheck: 9 V is the ideal value, 4.5 V and 1 V are wrong products.
-49|In the same circuit the voltag|Rule: V(RS) = I RS.\nApply: V = 2 A × 0.5 Ω = 1 V.\nCheck: KVL: 8 V + 1 V = 9 V = VS.
+49|VS = 9 V, RS = 0.5 Ω and RL = |Rule: V(RS) = I RS.\nApply: V = 2 A × 0.5 Ω = 1 V.\nCheck: KVL: 8 V + 1 V = 9 V = VS.
 50|An ideal current source|Rule: an ideal current source fixes its current.\nApply: the load sets the voltage.\nCheck: fixing the voltage describes a voltage source.
 51|A real current source is model|Rule: a real current source has an internal resistance.\nApply: model it as IS with RS in parallel.\nCheck: RS in series belongs to a voltage source model.
 52|An ideal 5 mA source feeds 2 k|Rule: Vab = IS RL.\nApply: Vab = 5 mA × 2 kΩ = 5 × 10⁻³ × 2 × 10³ = 10 V.\nCheck: 2.5 V divides, 0.0025 V and 7 kV have the wrong power of ten.
-53|The same 5 mA source feeds 500|Rule: Vab = IS RL.\nApply: Vab = 5 mA × 500 Ω = 2.5 V.\nCheck: 10 V is the earlier result with 2 kΩ, 5 V and 0.25 V have the wrong factor.
+53|An ideal 5 mA source feeds 500|Rule: Vab = IS RL.\nApply: Vab = 5 mA × 500 Ω = 2.5 V.\nCheck: 10 V needs a load of 2 kΩ, 5 V and 0.25 V have the wrong factor.
 54|For an ideal current source, t|Rule: an ideal current source keeps its current.\nApply: when RL changes, only the voltage changes.\nCheck: the source current does not follow RL.
 55|Which real source loses less v|Rule: the internal drop is I RS.\nApply: the source with the smaller RS loses less voltage inside.\nCheck: the load does not change the internal loss for the same current.
 56|1 kΩ equals|Rule: k = 10³.\nApply: 1 kΩ = 1 × 10³ Ω = 1000 Ω.\nCheck: 100 Ω, 10⁶ Ω and 0.001 Ω use other prefixes.
