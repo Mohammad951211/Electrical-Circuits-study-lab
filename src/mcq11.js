@@ -38,7 +38,7 @@ M("DC motor basics","What are the brushes of a brushed DC motor made of?","Graph
 M("DC motor basics","What does the commutator do?","It reverses the coil connection so the rotation continues",["It stores energy","It measures the speed","It cools the motor"],"It reverses when the armature becomes horizontal."),
 M("Motor types","Which motor has a stator made of permanent magnets?","PM DC motor",["Series-wound motor","Shunt-wound motor","Induction motor"],"The rotor is made of coils."),
 M("Motor types","In a series-wound motor, how are field and armature connected?","In series",["In parallel","Not connected","Through a transformer"],"Same current in both."),
-M("Motor types","Why must a series-wound motor not run without load?","Its speed rises out of control",["It stops at once","It reverses","Its current falls to zero"],"The motors file warns of this."),
+M("Motor types","Why must a series-wound motor not run without load?","Its speed rises out of control",["It stops at once","It reverses","Its current falls to zero"],"The motors slides warn of this."),
 M("Motor types","Which motor suits elevators and electric locomotives?","Series-wound",["Shunt-wound","PM toy motor","None of them"],"Very large torque at low speed."),
 M("Motor types","Which motor keeps an almost constant speed under varying load?","Shunt-wound",["Series-wound","PM motor at stall","None"],"Used for fans, blowers and machine tools."),
 M("Motor types","Which motor has both series and shunt fields?","Compound-wound",["PM motor","Induction motor","Series-wound"],"High starting torque and controlled no-load speed."),

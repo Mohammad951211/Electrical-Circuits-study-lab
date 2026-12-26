@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.22.0 (2026-12-26)
+- Quiz and exam: Previous button, a map of the question numbers, and answers that can be changed until the end. Unanswered questions are named before the result. Two questions that ask the same thing no longer appear in one quiz.
+- Every page has its own address, for example `#ch6/the-capacitor`, `#ch6/quiz`, `#motors/practice/ac-motors`, `#ch9/formulas`, `#final`, `#about`. A refresh stays on the page. "Copy link" copies the address for a slide or a QR code.
+- The site opens without internet after the first visit (`src/sw.js`, built to `sw.js`), and it can be added to the home screen.
+- New About page with the sources and a privacy section. Description, icon and preview picture for shared links.
+- Eleven repeated motor questions replaced by new ones from the motors slides. 34 questions moved to the topic they belong to.
+- Three new questions on the polarity rule (Chapter 4).
+- Fixed: "Reset all progress" no longer forgets the class-list state or shows the welcome page again. The right and the wrong option are coloured again after an answer in Practice. A question that gave its own answer (nodes, Chapter 2) was rewritten.
+- Notes for the instructor removed from the student text.
+
 ## 1.21.0 (2026-12-26)
 - Six new animations: capacitors in series and parallel, adding two sine waves with phasors, series and parallel impedances, instantaneous power, other types of transformers, and types of brushed DC motors. Every topic of Chapters 5, 6, 8, 9, 11 and Motors now has an animation. A topic can offer more than one (`wl` in the IDEAS entry, `src/watchmore.js`).
 - Chapter 6 lessons: capacitor types, charging and discharging, i = C dv/dt, and the winding resistance of a coil. New worked solutions of Examples 6.9 and 6.10.

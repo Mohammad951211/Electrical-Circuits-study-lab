@@ -39,7 +39,7 @@
 38|A mesh is|Rule: a mesh is the smallest kind of loop.\nApply: no other loop is inside it.\nCheck: the biggest loop usually contains meshes.
 39|Is every mesh a loop?|Rule: a mesh is a special loop.\nApply: every mesh is a closed path, so every mesh is a loop.\nCheck: the answer is yes in every circuit type.
 40|Is every loop a mesh?|Rule: a loop may contain other loops.\nApply: a loop around two meshes is not a mesh, so not every loop is a mesh.\nCheck: this holds for any number of sources.
-41|A circuit has 4 nodes, 6 branc|Rule: count the junction points.\nApply: the circuit has 4 nodes, as stated.\nCheck: 6 is the number of branches and 3 the number of meshes.
+41|A circuit has 6 branches and 3|Rule: meshes = branches − nodes + 1.\nApply: 3 = 6 − n + 1, so n = 4 nodes.\nCheck: 6 is the number of branches and 3 the number of meshes.
 42|The circuit with 4 nodes and 6|Rule: meshes = b − (n − 1).\nApply: 6 − (4 − 1) = 3 meshes.\nCheck: 2, 4 and 6 do not satisfy the formula.
 43|An ideal voltage source|Rule: an ideal voltage source fixes its terminal voltage.\nApply: the load only sets the current.\nCheck: a fixed current is a current source, and RS is zero, not large.
 44|A real voltage source is model|Rule: a real voltage source has an internal resistance.\nApply: model it as E or VS with RS in series.\nCheck: RS in parallel or a current source gives a different model.

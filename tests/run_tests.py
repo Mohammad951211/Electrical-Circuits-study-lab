@@ -181,8 +181,8 @@ def ui_checks(pg, w):
 
 def axe_checks(pg):
     if not AXE: print("axe-core not found, accessibility check skipped"); return
-    src = open(AXE).read(); pg.goto(URL); pg.wait_for_timeout(200)
-    for name, act in [("entry screen", None), ("dashboard", '[data-a="start"]'), ("study", '[data-a="study"][data-v="8"][data-t="study"]'), ("watch", '[data-les="0"]'), ("examples", '[data-exb="0"]'), ("calc", '.calcwrap summary'), ("practice", '[data-a="mtab"][data-v="practice"]'), ("quiz", '[data-a="mtab"][data-v="quiz"]'), ("progress", '[data-a="go"][data-v="progress"]')]:
+    src = open(AXE).read(); pg.on("dialog", lambda d: d.accept()); pg.goto(URL); pg.wait_for_timeout(200)
+    for name, act in [("entry screen", None), ("dashboard", '[data-a="start"]'), ("study", '[data-a="study"][data-v="8"][data-t="study"]'), ("watch", '[data-les="0"]'), ("examples", '[data-exb="0"]'), ("calc", '.calcwrap summary'), ("practice", '[data-a="mtab"][data-v="practice"]'), ("quiz", '[data-a="mtab"][data-v="quiz"]'), ("quiz running", '[data-a="startquiz"]'), ("quiz finished", '[data-a="qfinish"]'), ("progress", '[data-a="go"][data-v="progress"]'), ("about", '[data-a="go"][data-v="about"]')]:
         if act: pg.click(act); pg.mouse.move(5, 5); pg.wait_for_timeout(500)
         pg.add_script_tag(content=src)
         v = pg.evaluate('async()=>(await axe.run(document,{resultTypes:["violations"]})).violations.map(v=>v.id+" ("+v.nodes.length+")")')
@@ -208,17 +208,23 @@ def exam_checks(pg):
     for _ in range(3): pg.click('[data-a="opt"]'); pg.click('[data-a="qnext"]')
     q4 = pg.inner_text(".qtext2")
     pg.reload(); pg.wait_for_timeout(200)
-    if not pg.query_selector(".runcard"): fails.append("exam lost after a refresh"); return
-    pg.click('[data-a="resumeq"]'); pg.wait_for_timeout(50)
+    if not pg.query_selector(".qzbar"): fails.append("exam lost after a refresh"); return
     if pg.inner_text(".qtext2") != q4 or "4 of 20" not in pg.inner_text(".qzbar"): fails.append("exam did not continue at the same question")
     ans["ok"] = False; pg.go_back(); pg.wait_for_timeout(150)
     if not dlg or not pg.query_selector(".qzbar"): fails.append("back button left the exam without a question")
     ans["ok"] = True; pg.go_back(); pg.wait_for_timeout(150)
     if pg.query_selector(".qzbar"): fails.append("back button did not leave after OK")
     pg.click('[data-a="go"][data-v="dash"]'); pg.click('[data-a="resumeq"]'); pg.wait_for_timeout(50)
-    for _ in range(20):
-        if not pg.query_selector('[data-a="qnext"]'): break
-        pg.click('[data-a="opt"]'); pg.click('[data-a="qnext"]'); pg.wait_for_timeout(20)
+    # an answer stays when the student goes back, and a blank question is named before the result
+    pg.click('.qn[data-v="0"]')
+    if not pg.query_selector(".opt.pick"): fails.append("answer not kept when going back")
+    pg.click('.opt[data-v="1"]')
+    for k in range(4, 19): pg.click(f'.qn[data-v="{k}"]'); pg.click('[data-a="opt"]')
+    dlg.clear(); ans["ok"] = False; pg.click('[data-a="qfinish"]'); pg.wait_for_timeout(50)
+    if not dlg or "4, 20 have no answer" not in dlg[0] or "4 of 20" not in pg.inner_text(".qzbar"): fails.append("blank questions not named: " + str(dlg))
+    ans["ok"] = True; before = pg.evaluate("()=>Object.values(__X('STORE').a).reduce((t,x)=>t+x.n,0)"); pg.click('[data-a="qfinish"]'); pg.wait_for_timeout(50)
+    if pg.evaluate("()=>Object.values(__X('STORE').a).reduce((t,x)=>t+x.n,0)") != before + 18: fails.append("answers of an exam are not recorded once each")
+    if len(pg.query_selector_all(".rv")) != 20: fails.append("review of the exam is not complete")
     if "Final exam practice result" not in pg.inner_text("#page"): fails.append("final exam result missing")
     pg.click('[data-a="go"][data-v="dash"]')
     if pg.query_selector(".runcard"): fails.append("finished exam still offered")
@@ -226,6 +232,42 @@ def exam_checks(pg):
     for ch, i, want in [("4", "4.2", ["5 A", "10 Ω"]), ("4", "P5", ["12 V", "6 V", "4 Ω"]), ("1", "X2", ["6 Ω"]), ("11", "P6", ["2 Ω"])]:
         t = pg.evaluate("([c,i])=>{var d=document.createElement('div');d.innerHTML=__X('EXAMPLES')[c].find(e=>e.id===i).fig();return [...d.querySelectorAll('text')].map(x=>x.textContent).join(' | ')}", [ch, i])
         if any(x not in t for x in want): fails.append(f"drawing of {ch} {i}: {t}")
+
+def nav_checks(b):
+    """Page addresses, refresh, back, reset, About page and use without internet."""
+    import threading, http.server, functools
+    class H(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a): pass
+    pg = b.new_page(viewport={"width": 390, "height": 844}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e))); pg.on("dialog", lambda d: d.accept())
+    h2 = lambda: pg.inner_text(".lesson h2") if pg.query_selector(".lesson h2") else "no lesson at " + pg.url
+    pg.goto(URL + "#ch6/the-inductor"); pg.click('[data-a="start"]')
+    if h2() != "The inductor": fails.append("topic link: " + h2())
+    pg.click('[data-a="tstep"][data-v="1"]'); pg.reload(); pg.wait_for_timeout(100)
+    if h2() != "DC behaviour and combinations": fails.append("refresh lost the topic: " + h2())
+    pg.go_back(); pg.wait_for_timeout(150)
+    if h2() != "The inductor": fails.append("back after a refresh: " + h2())
+    pg.evaluate("location.hash='#ch9/quiz'"); pg.wait_for_timeout(150)
+    if not pg.query_selector('[data-a="startquiz"]'): fails.append("typed link did not open")
+    pg.go_back(); pg.wait_for_timeout(150)
+    if h2() != "The inductor": fails.append("back after a typed link: " + h2())
+    bad = pg.evaluate("""()=>{const bad=[],S=__X('S'),L=__X('LESSONS');__X('CHAPTER_IDS').forEach(c=>L[c].forEach((l,i)=>['study','practice','quiz'].forEach(t=>{S.ti=i;__X('go')('study',c,t,true);const h=__X('hashOf')();S.ti=0;__X('go')('dash',null,null,true);if(!__X('route')(h)||S.ch!==c||S.ti!==i||S.tab!==t)bad.push(h)})));return bad.slice(0,5)}""")
+    fails.extend("link does not lead back to its page: " + x for x in bad)
+    pg.evaluate("()=>{const s=__X('STORE');s.joined={sid:'1',date:'2026-01-01'};s.a={'m1-0':{n:1,r:1,l:1}};__X('saveStore')()}")
+    pg.goto("about:blank"); pg.goto(URL + "#progress"); pg.click('[data-a="reset"]'); st = pg.evaluate("__X('STORE')")
+    if st["a"] or not st["welcomed"] or not st["joined"] or pg.query_selector(".welcome"): fails.append("reset lost the welcome or class-list state")
+    pg.click('[data-a="go"][data-v="about"]')
+    t = pg.inner_text("#page")
+    if "Google Form" not in t or "GoatCounter" not in t or any(x in pg.inner_html("#page") for x in BAD): fails.append("About page")
+    fails.extend("navigation page error: " + e for e in errs); pg.close()
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); srv = http.server.ThreadingHTTPServer(("localhost", 0), functools.partial(H, directory=root)); threading.Thread(target=srv.serve_forever, daemon=True).start()
+    cx = b.new_context(); q = cx.new_page(); u = f"http://localhost:{srv.server_address[1]}/"
+    q.goto(u); q.wait_for_function("navigator.serviceWorker.ready.then(()=>caches.match('./')).then(r=>!!r)"); q.wait_for_timeout(500)
+    srv.shutdown(); srv.server_close()
+    try:
+        q.goto(u + "?x#ch8"); q.click('[data-a="start"]')
+        if not q.query_selector(".lesson"): fails.append("site without internet: no lesson")
+    except Exception as e: fails.append("site does not open without internet: " + str(e)[:120])
+    cx.close()
 
 def calc_checks(pg):
     pg.goto(URL); pg.wait_for_timeout(200); pg.click('[data-a="start"]'); pg.wait_for_timeout(100)
@@ -298,6 +340,7 @@ with sync_playwright() as p:
     print(json.dumps(content_checks(pg)))
     for w, h in [(1366, 800), (390, 844)]: ui_checks(b.new_page(viewport={"width": w, "height": h}), w)
     exam_checks(b.new_page(viewport={"width": 390, "height": 844}))
+    nav_checks(b)
     calc_checks(b.new_page(viewport={"width": 1366, "height": 800}))
     motorlab_checks(b.new_page(viewport={"width": 1366, "height": 900}))
     axe_checks(b.new_page(viewport={"width": 1366, "height": 800}))

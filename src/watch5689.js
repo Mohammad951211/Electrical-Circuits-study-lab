@@ -91,7 +91,7 @@ SIMS["6"] = [
     out: function(v){ var C = this.C(v), Q = C * v.V; return ["C = 8.85×10⁻¹² × " + v.k + " × " + nf(v.A * 1e-4, 4) + " m² / " + nf(v.d * 1e-3, 4) + " m = " + nf(C * 1e12, 3) + " pF", "Q = C V = " + nf(Q * 1e9, 3) + " nC", "W = ½ C V² = " + nf(0.5 * C * v.V * v.V * 1e9, 3) + " nJ"]; },
     look: ["More area gives more room for charge. C grows with A.", "A smaller gap puts the plates closer. C grows as d falls.", "A higher k means a better dielectric. C grows with k."],
     tryit: [["Halve d and keep the rest. What happens to C?", "C doubles."], ["A = 100 cm², d = 2 mm, k = 5. What is C?", "C = 221 pF."]] },
-  { t: "Charging and discharging", d: "The animation runs in slow motion. The exponential shape is shown without the time constant theory, which belongs to Chapter 7. No Chapter 7 slides exist in this course folder.",
+  { t: "Charging and discharging", d: "The animation runs in slow motion. The voltage rises fast at first and then more slowly until V_C = E.",
     ctl: [{ id: "sw", type: "sw", label: "Mode", opts: ["Charging", "Discharging"], val: 0 }, { id: "R", label: "R", min: 1, max: 10, step: 1, val: 5, unit: "kΩ" }, { id: "C", label: "C", min: 10, max: 100, step: 10, val: 50, unit: "μF" }],
     tau: function(v){ return v.R * v.C / 1000; },
     spd: function(){ return [0.1]; },

@@ -40,7 +40,7 @@ M("Circuit terms","A loop is","any closed path in the circuit",["a point where t
 M("Circuit terms","A mesh is","a loop that has no other loop inside it",["any wire","a node with a source","the biggest loop"],"A mesh is the smallest kind of loop."),
 M("Circuit terms","Is every mesh a loop?","Yes",["No, never","Only in series circuits","Only with a source"],"A mesh is a special loop."),
 M("Circuit terms","Is every loop a mesh?","No, a loop can have a branch inside it",["Yes, always","Only with two sources","Only in parallel circuits"],"A loop around two meshes is not a mesh."),
-M("Circuit terms","A circuit has 4 nodes, 6 branches and 3 meshes. How many nodes?","4",["6","3","7"],"Count the junction points."),
+M("Circuit terms","A circuit has 6 branches and 3 meshes. How many nodes does it have?","4",["6","3","9"],"Meshes = branches − nodes + 1."),
 M("Circuit terms","The circuit with 4 nodes and 6 branches has how many meshes?","3",["2","4","6"],"b − (n − 1) = 6 − 3."),
 M("Sources","An ideal voltage source","keeps its voltage whatever the load",["keeps its current whatever the load","has a large internal resistance","has no polarity"],"The load only sets the current."),
 M("Sources","A real voltage source is modelled as","a voltage source with RS in series",["a voltage source with RS in parallel","a current source with RS in series","a resistor only"],"E or VS with RS in series."),

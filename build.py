@@ -2,7 +2,7 @@
 Usage: python3 build.py            -> index.html
        python3 build.py --test     -> build/test.html (exposes window.__X for the tests)
 """
-import base64, os, sys, datetime
+import base64, os, sys, datetime, urllib.parse
 ROOT = os.path.dirname(os.path.abspath(__file__))
 def rd(p): return open(os.path.join(ROOT, p), encoding="utf-8").read()
 def b64(p): return base64.b64encode(open(os.path.join(ROOT, p), "rb").read()).decode()
@@ -42,13 +42,14 @@ def build(test=False):
     js = "\n".join([cat(FIGS), cat(CONTENT), cat(WATCH), cat(IDEAS), lab])
     fonts = "".join('@font-face{font-family:"%s";font-weight:%s;font-style:normal;font-display:swap;src:url(data:font/woff2;base64,%s) format("woff2")}\n' % (f, w, b64("assets/fonts/" + n)) for f, w, n in FONTS)
     css = fonts + rd("src/lab.css").replace("@@BACKDROP@@", "data:image/jpeg;base64," + b64("assets/backdrop.jpg"))
-    out = rd("src/template.html").replace("/*@@CSS@@*/", css)
+    out = rd("src/template.html").replace("/*@@CSS@@*/", css).replace("@@ICON@@", "data:image/svg+xml," + urllib.parse.quote(rd("src/icon.svg").strip()))
     out = out.replace("@@MOTORLAB@@", rd("src/motorlab/motorlab.bundle.js").replace("</script", "<\\/script"))
     out = out.replace("@@VERSION@@", version).replace("@@DATE@@", datetime.date.today().isoformat()).replace("//@@JS@@", js.replace("@@VERSION@@", version))
     if test: out = out.replace("(function(){\n", "(function(){ window.__X=function(n){return eval(n)};\n", 1)
     dst = os.path.join(ROOT, "build/test.html" if test else "index.html")
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     open(dst, "w", encoding="utf-8").write(out)
+    if not test: open(os.path.join(ROOT, "sw.js"), "w", encoding="utf-8").write(rd("src/sw.js").replace("@@VERSION@@", version))
     print(dst, len(out), "bytes, version", version)
 
 if __name__ == "__main__":

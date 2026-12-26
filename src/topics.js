@@ -75,6 +75,11 @@ var TOPICMAP = (function(){
     CHAPTERS[c].questions.forEach(function(q, i){ q.sub = q.tag; q.tag = T(c, m.bank[i] == null ? 0 : m.bank[i]); });
     (EXAMPLES[c] || []).forEach(function(e){ e.sub = e.topic; if (/^X\d+$/.test(e.id)) return; var i = m.ex[e.id]; e.topic = T(c, i == null ? 0 : i); });
   });
+  // single questions whose subject belongs to another lesson of the chapter: question number -> lesson number
+  var move = { "4": { 63: 0, 64: 0, 65: 0, 66: 0, 67: 0 }, "5": { 30: 2 }, "6": { 3: 1, 7: 4, 19: 4, 32: 2, 33: 2, 52: 2 }, "8": { 6: 1, 7: 1, 8: 1, 10: 1 },
+    "9": { 7: 2, 8: 1, 9: 1, 10: 1, 11: 1, 12: 1, 13: 2, 22: 3, 28: 2, 29: 2, 30: 2, 31: 1, 32: 1, 33: 1, 34: 1, 62: 4 } }, gmove = { "g4-6": 2, "g9-6": 4 };
+  Object.keys(move).forEach(function(c){ Object.keys(move[c]).forEach(function(i){ MCQ[c][i].topic = T(c, move[c][i]); }); });
+  Object.keys(GENS).forEach(function(c){ GENS[c].forEach(function(g){ if (gmove[g.id] != null) g.topic = T(c, gmove[g.id]); }); });
   map.unmapped = unmapped;
   return map;
 })();

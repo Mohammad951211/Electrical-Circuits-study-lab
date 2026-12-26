@@ -113,12 +113,59 @@ function goBack(fromPop){
   S.ti = h.ti; S.view = h.view;
   go(h.page, h.ch, h.tab, true);
 }
-window.addEventListener("popstate", function(){
-  if (QZ && QZ.stage === "run" && S.page === "quiz" && !confirm("Leave the " + (QZ.exam ? "exam" : "quiz") + "? You can continue it from the Chapters page.")){ try { history.pushState({ n: HIST.length }, ""); } catch (e) {} return; }
-  if (HIST.length) goBack(true);
+// ---------- addresses: every page has its own link, for example #ch6/the-capacitor, #ch6/quiz, #motors/practice/ac-motors, #ch9/formulas ----------
+function slug(t){ return String(t).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""); }
+function hashOf(){
+  if (S.page === "progress" || S.page === "about") return "#" + S.page;
+  if (S.page === "quiz") return QZ && QZ.stage === "run" ? "#quiz" : "";
+  var c = S.ch === "M" ? "#motors" : "#ch" + S.ch;
+  if (S.page === "sheet") return c + "/formulas";
+  if (S.page !== "study") return "";
+  if (S.tab === "lab") return "#motor-lab";
+  return c + (S.tab === "study" ? "" : "/" + S.tab) + (S.ti >= 0 && LESSONS[S.ch][S.ti] ? "/" + slug(LESSONS[S.ch][S.ti].t) : "");
+}
+function route(h){
+  h = String(h || "").replace(/^#\/?/, "").toLowerCase(); if (!h) return false;
+  try { h = decodeURIComponent(h); } catch (e) {}
+  if (h === "progress" || h === "about"){ go(h, null, null, true); return true; }
+  if (h === "privacy"){ go("about", null, null, true); var pv = $("privacy"); if (pv) pv.scrollIntoView(); return true; }
+  if (h === "quiz"){ var sr = savedRun(); if (!sr) return false; QZ = sr; go("quiz", null, null, true); return true; }
+  if (h === "final"){ go("dash", null, null, true); var fc = document.querySelector(".fincard"); if (fc) fc.scrollIntoView(); return true; }
+  if (/^motor-?lab$/.test(h)){ S.ti = -1; S.view = "learn"; go("study", "M", "lab", true); return true; }
+  var p = h.split("/").filter(Boolean), m = /^(?:ch(?:apter)?-?(\d+)|motors?)$/.exec(p[0] || ""), c = m ? m[1] || "M" : null; if (!c || CHAPTER_IDS.indexOf(c) < 0) return false;
+  var tab = "study", ti = null;
+  p.slice(1).forEach(function(x){
+    if (x === "formulas"){ tab = "sheet"; return; }
+    if (x === "study" || x === "practice" || x === "quiz"){ tab = x; return; }
+    LESSONS[c].forEach(function(l, i){ if (slug(l.t) === x || String(i + 1) === x) ti = i; });
+  });
+  S.view = "learn"; PR.q = null; PR.last = null;
+  if (tab === "sheet"){ S.ti = 0; go("sheet", c, "study", true); return true; }
+  S.ti = ti == null ? (tab === "study" ? 0 : -1) : ti; go("study", c, tab, true); return true;
+}
+function syncHash(){
+  if (S.page === "dash" && showLanding()) return; // the link stays in the address bar until Start is pressed
+  var h = hashOf(), t = S.page === "study" ? (S.tab === "lab" ? "Motor Lab" : S.ti >= 0 && LESSONS[S.ch][S.ti] ? LESSONS[S.ch][S.ti].t : chL(S.ch)) : S.page === "sheet" ? chL(S.ch) + " formulas" : S.page === "about" ? "About" : S.page === "progress" ? "My progress" : "";
+  document.title = (t ? t + " · " : "") + "Circuit Hub";
+  try { history.replaceState({ n: HIST.length }, "", location.href.split("#")[0] + h); } catch (e) {}
+}
+function pageLink(){ return (/^https?:$/.test(location.protocol) ? location.href.split("#")[0] : "https://circuithub-gju.com/") + hashOf(); }
+function copyText(t, ok, fail){ if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, fail); else fail(); }
+window.addEventListener("popstate", function(e){
+  if (QZ && QZ.stage === "run" && S.page === "quiz" && !confirm("Leave the " + (QZ.exam ? "exam" : "quiz") + "? You can continue it from the Chapters page.")){ try { history.pushState({ n: HIST.length }, "", location.href.split("#")[0] + "#quiz"); } catch (x) {} return; }
+  if (!e.state && location.hash) return; // a link typed or pressed by hand: hashchange opens it
+  if (HIST.length) return goBack(true);
+  if (QZ && QZ.stage === "run") QZ = null;
+  if (location.hash === "#quiz" || !route(location.hash)) go("dash", null, null, true); // after a refresh the address says where to go
+});
+window.addEventListener("hashchange", function(){
+  if (location.hash === hashOf()) return;
+  if (S.page === "dash" && showLanding()){ DEEP = location.hash; return; }
+  var was = snap(); if (QZ && QZ.stage === "run") QZ = null;
+  if (route(location.hash)) HIST.push(was); else syncHash();
 });
 
-var NAV = [["dash", "Chapters"], ["progress", "My progress"]];
+var NAV = [["dash", "Chapters"], ["progress", "My progress"], ["about", "About"]];
 function addBack(){
   if (S.page === "dash" || (S.page === "quiz" && QZ && QZ.stage === "run")) return;
   var pg = $("page"); if (pg.querySelector(".back")) return;
@@ -150,11 +197,11 @@ function render(){
   if (S.page !== "study" || S.tab !== "lab") mlabOff();
   $("nav").innerHTML = NAV.map(function(n){ return '<button class="nv" data-a="go" data-v="' + n[0] + '" aria-current="' + (S.page === n[0]) + '">' + n[1] + "</button>"; }).join("");
   $("who").innerHTML = STORE.name ? esc2(STORE.name) + (STORE.sid ? '<small class="sid">ID ' + esc2(STORE.sid) + "</small>" : "") + ' <button class="linkb" data-a="editid">Edit</button>' : '<button class="linkb" data-a="editid">Enter your name</button>';
-  ({ dash: pDash, study: pStudy, practice: pPractice, quiz: pQuiz, progress: pProgress, sheet: pSheet })[S.page]();
+  ({ dash: pDash, study: pStudy, practice: pPractice, quiz: pQuiz, progress: pProgress, sheet: pSheet, about: pAbout })[S.page]();
   document.body.classList.toggle("landing", S.page === "dash" && showLanding());
   var vk = S.page + "|" + (S.page === "study" ? S.ch + "|" + S.tab : "");
   if (vk !== LASTVIEW){ LASTVIEW = vk; if (S.page === "study") track("/ch" + S.ch + "/" + S.tab, "Chapter " + S.ch + " " + S.tab); else if (S.page !== "dash") track("/" + S.page, S.page); }
-  footLink();
+  footLink(); syncHash();
 }
 function trace(f, label){
   var W = 1000, H = 80, N = 160, pts = [], k, x, y;
@@ -186,7 +233,7 @@ function pWelcome(){
   $("page").innerHTML = '<section class="card welcome"><h1 class="wtitle">Circuit Hub</h1>' +
     (first ? '<p class="wtext">Study each topic, watch the animations, work through solved examples, then practise with questions and test yourself with quizzes. Everything follows the course slides.</p>' +
       '<ul class="wlist"><li><b>Study</b><span>short lessons with animations</span></li><li><b>Practice</b><span>questions solved step by step</span></li><li><b>Quiz</b><span>test one topic or a whole chapter</span></li></ul>' : "") +
-    '<h2 class="sh">' + (edit ? "Your details" : "Your details (optional)") + '</h2><p class="mut">They stay on this device and appear on your progress report. You can use the site without them.</p>' +
+    '<h2 class="sh">' + (edit ? "Your details" : "Your details (optional)") + '</h2><p class="mut">They stay on this device and appear on your progress report. You can use the site without them. <button class="linkb" data-a="privacy">Privacy</button></p>' +
     '<div class="idrow"><label class="idf"><span>Full name</span><input id="nameIn" type="text" placeholder="Your full name" autocomplete="name" maxlength="60" value="' + esc2(STORE.name || "") + '"></label>' +
     '<label class="idf"><span>University ID</span><input id="sidIn" type="text" inputmode="numeric" placeholder="e.g. 20231234" maxlength="20" value="' + esc2(STORE.sid || "") + '"></label></div>' +
     consent + '<p class="msg" id="idmsg" role="alert"></p><div class="row"><button class="btn wstart" data-a="start">' + (edit ? "Save" : "Start") + "</button>" + (edit ? '<button class="btn ghost" data-a="canceledit">Cancel</button>' : "") + "</div></section>";
@@ -199,7 +246,7 @@ function pDash(){
   if (STORE.help) h += '<section class="card howto"><h2 class="sh">How to use Circuit Hub</h2><ol><li><b>Pick a chapter</b> from the cards below.</li><li><b>Study:</b> pick a topic, read it and press Watch to see the animation.</li><li><b>Examples:</b> worked examples of the topic, one step at a time.</li><li><b>Practice:</b> questions with the solution after every answer.</li><li><b>Quiz:</b> test one topic or the whole chapter.</li></ol><p class="mut">Your progress is saved on this device only. Each answer shows its source in the book or the slides.</p><button class="btn sm ghost" data-a="hidehelp">Hide this</button></section>';
   h += runCard();
   var f = s.total ? s.seen / s.total : 0;
-  h += '<section class="card trace"><div class="trace-top"><h1>' + (STORE.name ? "Hello, " + esc2(STORE.name.split(" ")[0]) : "Dashboard") + '</h1><div class="read"><b>' + s.seen + "</b> of " + s.total + " questions seen</div></div>" + trace(f, s.seen + " of " + s.total + " questions seen") + "</section>";
+  h += '<section class="card trace"><div class="lbl">' + COURSE.code + " · " + COURSE.name + '</div><div class="trace-top"><h1>' + (STORE.name ? "Hello, " + esc2(STORE.name.split(" ")[0]) : "Dashboard") + '</h1><div class="read"><b>' + s.seen + "</b> of " + s.total + " questions seen</div></div>" + trace(f, s.seen + " of " + s.total + " questions seen") + "</section>";
   h += '<div class="stats">' + stat(s.n, "Answers given") + stat(s.acc == null ? "–" : s.acc + "%", "Accuracy") + stat(streak(), "Day streak") + stat(CHAPTER_IDS.length, "Chapters") + "</div>";
   h += '<section class="card fincard"><h2 class="sh">Final exam practice</h2><p>Chapters 6, 8, 9, 11 and Motors. 20 multiple-choice questions in 20 minutes, with "None of the above" as the last option. The solutions appear at the end.</p><div class="row"><button class="btn" data-a="startfinal">Start final exam practice</button></div></section><div class="row exhead"><h2 class="sh">Chapters</h2><button class="btn sm ghost" data-a="goexam">Choose chapters for an exam</button></div><div class="chgrid">' + CHAPTER_IDS.map(function(c){ var x = chStats(c); return '<section class="card chc">' + ring(x.acc, "Accuracy " + (x.acc == null ? "none" : x.acc + "%")) + "<div><h3>" + chL(c) + "</h3><p>" + CHAPTERS[c].title + '</p><p class="mut">' + x.seen + " of " + x.total + " questions seen</p>" + bar(Math.round(100 * x.seen / x.total)) +
     '<div class="row">' + tabsFor(c).map(function(t, k){ return '<button class="btn sm' + (k ? " ghost" : "") + '" data-a="study" data-v="' + c + '" data-t="' + t[0] + '">' + t[1] + "</button>"; }).join("") + '</div></div></section>'; }).join("") + "</div>";
@@ -221,7 +268,7 @@ function pStudy0(){
   mlabOff(); if (S.tab === "lab" && S.ch !== "M") S.tab = "study";
   var tp = tpcs(); if (S.ti >= tp.length) S.ti = -1;
   WHOST = null; CHOST = null; EXHOST = null;
-  $("page").innerHTML = '<div class="chead"><div><div class="lbl">' + chL(S.ch) + '</div><h1 class="ph">' + CHAPTERS[S.ch].title + '</h1></div><div class="row"><button class="btn ghost" data-a="sheet" data-v="' + S.ch + '">Formula sheet</button><button class="btn ghost" data-a="fx">Calculator</button></div></div>' +
+  $("page").innerHTML = '<div class="chead"><div><div class="lbl">' + chL(S.ch) + '</div><h1 class="ph">' + CHAPTERS[S.ch].title + '</h1></div><div class="row"><button class="btn ghost" data-a="sheet" data-v="' + S.ch + '">Formula sheet</button><button class="btn ghost" data-a="fx">Calculator</button><button class="btn ghost" data-a="copylink" title="Copy the address of this page">Copy link</button></div></div>' +
     '<nav class="tabs main" role="tablist" aria-label="Chapter sections">' + tabsFor(S.ch).map(function(t){ return '<button class="tab" role="tab" data-a="mtab" data-v="' + t[0] + '" aria-selected="' + (S.tab === t[0]) + '">' + t[1] + "</button>"; }).join("") + "</nav>" +
     '<div id="ctab" class="ctab"></div>';
   if (S.tab === "study") rLearn();
@@ -370,7 +417,7 @@ function qbody(q, st){
   // st: { done, picked, val, review }
   var h = qhead(q) + '<div class="qtext2">' + esc2(q.text) + "</div>" + (q.fig ? fig(q.fig) : "");
   if (q.kind === "mcq"){
-    h += '<div class="opts">' + q.opts.map(function(o, i){ var c = ""; if (st.done){ if (i === q.correct) c = " right"; else if (i === st.picked) c = " wrong"; } else if (st.picked === i) c = " pick"; return '<button class="opt" data-a="opt" data-v="' + i + '"' + (st.done ? " disabled" : "") + ">" + esc2(o) + "</button>"; }).join("") + "</div>";
+    h += '<div class="opts">' + q.opts.map(function(o, i){ var c = ""; if (st.done){ if (i === q.correct) c = " right"; else if (i === st.picked) c = " wrong"; } else if (st.picked === i) c = " pick"; return '<button class="opt' + c + '" data-a="opt" data-v="' + i + '"' + (st.done ? " disabled" : "") + ">" + esc2(o) + "</button>"; }).join("") + "</div>";
   } else if (q.kind === "num"){
     h += '<div class="numrow"><input id="numIn" type="text" inputmode="decimal" autocomplete="off" placeholder="Your answer" aria-label="Your answer" value="' + esc2(st.val || "") + '"' + (st.done ? " disabled" : "") + '><span class="un">' + (q.unit || "") + "</span>" + (st.done || st.quiz ? "" : '<button class="btn" data-a="check">Check</button>') + "</div>" + (st.done || st.quiz ? "" : '<p class="numhint">Answers within 1.5% are accepted. A prefix may be typed, for example 0.71 mA or 710 µA.</p>');
   }
@@ -462,14 +509,14 @@ function quizPool(){
 }
 function rQuizTab(){
   var n = quizPool().length, opts = [5, 10, 20].filter(function(x){ return x <= Math.max(5, n); }); if (opts.indexOf(QZN) < 0) QZN = opts[opts.length - 1];
-  $("ctab").innerHTML = topicBar() + '<section class="card"><h2 class="sh">' + (S.ti < 0 ? "Quiz on the whole chapter" : "Quiz: " + curTopic()) + '</h2><p>Multiple-choice and numeric questions. Ten questions are planned for ten minutes. The solutions and sources appear at the end.</p><div class="filters2"><div class="field2"><label for="qn">Questions</label><select id="qn">' + opts.map(function(x){ return "<option" + (QZN === x ? " selected" : "") + ">" + x + "</option>"; }).join("") + '</select></div></div><div class="row"><button class="btn" data-a="startquiz">Start quiz</button></div></section>' + examCard() + quizHistory() + topicFoot();
+  $("ctab").innerHTML = topicBar() + '<section class="card"><h2 class="sh">' + (S.ti < 0 ? "Quiz on the whole chapter" : "Quiz: " + curTopic()) + '</h2><p>Multiple-choice and numeric questions. Ten questions are planned for ten minutes. You can go back and change an answer. The solutions and sources appear at the end.</p><div class="filters2"><div class="field2"><label for="qn">Questions</label><select id="qn">' + opts.map(function(x){ return "<option" + (QZN === x ? " selected" : "") + ">" + x + "</option>"; }).join("") + '</select></div></div><div class="row"><button class="btn" data-a="startquiz">Start quiz</button></div></section>' + examCard() + quizHistory() + topicFoot();
 }
 function quizHistory(){
   var q = STORE.quizzes.slice(-5).reverse(); if (!q.length) return "";
   return '<section class="card"><h2 class="sh">Recent quizzes</h2>' + q.map(function(x){ var p = Math.round(100 * x.score / x.total); return '<div class="wk"><span>' + x.date + " · " + (x.ch === "exam" ? "Exam: " + (x.chs || []).map(function(c){ return c === "M" ? "Motors" : c; }).join(", ") : x.ch === "all" ? "All chapters" : "" + chL(x.ch)) + (x.topic && x.topic !== "all" ? " · " + x.topic : "") + "</span><span>" + x.score + " / " + x.total + " (" + p + "%)</span>" + bar(p, p >= 80 ? "ok" : p < 50 ? "low" : "") + "</div>"; }).join("") + "</section>";
 }
 function pickItems(all, n){
-  var mc = shuffle(all.filter(function(d){ return d.kind === "mcq"; })), nu = shuffle(all.filter(function(d){ return d.kind === "num"; }));
+  var used = {}, again = [], mc = shuffle(all.filter(function(d){ return d.kind === "mcq"; })).filter(function(d){ var g = SAMEQ[d.id] || d.id; if (used[g]){ again.push(d); return false; } used[g] = 1; return true; }).concat(again), nu = shuffle(all.filter(function(d){ return d.kind === "num"; }));
   var N = Math.min(n, mc.length + nu.length), nNum = Math.min(nu.length, Math.round(N * 0.3)), items = mc.slice(0, N - nNum).concat(nu.slice(0, nNum));
   if (items.length < N) items = items.concat(nu.slice(nNum, nNum + N - items.length));
   return items;
@@ -477,7 +524,7 @@ function pickItems(all, n){
 function startQuiz(){
   QZN = +$("qn").value; QZCH = S.ch;
   var qs = shuffle(pickItems(quizPool(), QZN)).map(instantiate);
-  QZ = { stage: "run", qs: qs, i: 0, ans: [], ch: QZCH, topic: curTopic(), t0: Date.now() }; saveRun(); go("quiz");
+  QZ = { stage: "run", qs: qs, i: 0, pk: [], ch: QZCH, topic: curTopic(), t0: Date.now() }; saveRun(); go("quiz");
 }
 // ---------- exam: one test over several chapters ----------
 var EX = { chs: CHAPTER_IDS.slice(), n: 20, timer: true };
@@ -504,7 +551,7 @@ function examPick(chs, N){
 function startExam(){
   if (!EX.chs.length) return;
   QZCH = S.ch; var N = Math.min(EX.n, examAvail(EX.chs)), qs = shuffle(examPick(EX.chs, N)).map(instantiate);
-  QZ = { stage: "run", qs: qs, i: 0, ans: [], ch: "exam", chs: CHAPTER_IDS.filter(function(c){ return EX.chs.indexOf(c) >= 0; }), topic: "all", exam: true, lim: EX.timer ? qs.length * 60 : 0, t0: Date.now() };
+  QZ = { stage: "run", qs: qs, i: 0, pk: [], ch: "exam", chs: CHAPTER_IDS.filter(function(c){ return EX.chs.indexOf(c) >= 0; }), topic: "all", exam: true, lim: EX.timer ? qs.length * 60 : 0, t0: Date.now() };
   saveRun(); track("exam-start", "Exam started", true); go("quiz");
 }
 // ---------- final exam practice: the final chapters only, multiple choice, last option "None of the above" ----------
@@ -530,15 +577,21 @@ function startFinal(){
   var ds = finalPick(), can = shuffle(ds.filter(function(d){ return NONEQ[d.ref.q]; })).slice(0, 3).map(function(d){ return d.id; });
   QZCH = FINAL.chs.indexOf(S.ch) >= 0 ? S.ch : "6";
   var qs = ds.map(function(d){ return finalQ(d, can.indexOf(d.id) >= 0); });
-  QZ = { stage: "run", qs: qs, i: 0, ans: [], ch: "exam", chs: FINAL.chs.slice(), topic: "all", exam: true, fin: true, lim: qs.length * 60, t0: Date.now() };
+  QZ = { stage: "run", qs: qs, i: 0, pk: [], ch: "exam", chs: FINAL.chs.slice(), topic: "all", exam: true, fin: true, lim: qs.length * 60, t0: Date.now() };
   saveRun(); track("final-start", "Final exam practice started", true); go("quiz");
 }
+function qhas(i){ var p = QZ.pk[i] || {}; return p.picked != null || !!(p.val && String(p.val).trim()); }
 function drawQuiz(){
-  var q = QZ.qs[QZ.i], st = QZ.cur || {};
-  $("page").innerHTML = '<div class="qzbar"><b>Question ' + (QZ.i + 1) + " of " + QZ.qs.length + "</b>" + bar(Math.round(100 * QZ.i / QZ.qs.length)) + '<span class="clock" id="qzclock"></span><button class="btn sm ghost" data-a="quitquiz">Quit</button></div><section class="card qcard">' + qbody(q, { done: false, quiz: true, picked: st.picked, val: st.val }) +
-    '<div class="row"><button class="btn" data-a="qnext">' + (QZ.i === QZ.qs.length - 1 ? "Finish" : "Next") + "</button></div></section>";
-  qclock(); var inp = $("numIn"); if (inp){ inp.focus(); inp.addEventListener("keydown", function(e){ if (e.key === "Enter") qnext(); }); }
-  if (q.kind === "mcq" && st.picked != null) document.querySelectorAll(".opt")[st.picked].classList.add("pick");
+  var q = QZ.qs[QZ.i], st = QZ.pk[QZ.i] || {}, n = QZ.qs.length, na = QZ.qs.filter(function(x, i){ return qhas(i); }).length;
+  $("page").innerHTML = '<div class="qzbar"><b>Question ' + (QZ.i + 1) + " of " + n + "</b>" + bar(Math.round(100 * na / n)) + '<span class="clock" id="qzclock"></span><button class="btn sm ghost" data-a="quitquiz">Quit</button></div><section class="card qcard">' + qbody(q, { done: false, quiz: true, picked: st.picked, val: st.val }) +
+    '<div class="row">' + (QZ.i ? '<button class="btn ghost" data-a="qprev">Previous</button>' : "") + '<button class="btn" data-a="qnext">' + (QZ.i === n - 1 ? "Finish" : "Next") + '</button></div></section><section class="card qmap"><h2 class="sh">Questions</h2><p class="mut" id="qcount"></p><div class="qnums">' +
+    QZ.qs.map(function(x, i){ return '<button class="qn" data-a="qjump" data-v="' + i + '"></button>'; }).join("") + '</div><div class="row"><button class="btn sm ghost" data-a="qfinish">Finish now</button></div></section>';
+  qmarks(); qclock(); var inp = $("numIn");
+  if (inp){ inp.focus({ preventScroll: true }); inp.addEventListener("input", function(){ QZ.pk[QZ.i] = { val: inp.value }; saveRun(); qmarks(); }); inp.addEventListener("keydown", function(e){ if (e.key === "Enter") qnext(); }); }
+}
+function qmarks(){
+  var na = 0; document.querySelectorAll(".qn").forEach(function(b, i){ var h = qhas(i); if (h) na++; b.textContent = i + 1; b.classList.toggle("on", h); if (i === QZ.i) b.setAttribute("aria-current", "true"); b.setAttribute("aria-label", "Question " + (i + 1) + (h ? ", answered" : ", no answer yet")); });
+  $("qcount").textContent = na + " of " + QZ.qs.length + " answered. Press a number to go to its question. You can change an answer until you finish.";
 }
 function qclock(){
   var el = $("qzclock"); if (!el || !QZ || QZ.stage !== "run") return;
@@ -551,20 +604,29 @@ function qclock(){
   el.classList.toggle("over", t >= lim);
 }
 setInterval(qclock, 1000);
-function submitCur(){
-  var q = QZ.qs[QZ.i], st = QZ.cur || {}, inp = $("numIn"), v = q.kind === "num" ? (inp ? inp.value : "") : null, ok = false;
-  if (q.kind === "mcq") ok = st.picked === q.correct; else ok = isRight(parseNum(v, q.unit), q.ans);
-  QZ.ans.push({ picked: st.picked, val: v, ok: ok }); record(q.d, ok); QZ.cur = null; QZ.i++;
+// a typed answer that is not a number is not accepted silently
+function keepNum(){ var q = QZ.qs[QZ.i], inp = $("numIn"); if (q.kind === "num" && inp && inp.value.trim() && !isFinite(parseNum(inp.value, q.unit))){ numWarn(); return false; } return true; }
+function qgo(i){ if (i < 0 || i >= QZ.qs.length || !keepNum()) return; QZ.i = i; saveRun(); render(); window.scrollTo(0, 0); }
+function askFinish(){
+  var miss = []; QZ.qs.forEach(function(q, i){ if (!qhas(i)) miss.push(i + 1); });
+  if (miss.length && !confirm((miss.length === 1 ? "Question " : "Questions ") + miss.join(", ") + (miss.length === 1 ? " has" : " have") + " no answer. Finish anyway?")){ qgo(miss[0] - 1); return; }
+  finishQuiz();
+}
+function grade(){
+  QZ.ans = QZ.qs.map(function(q, i){
+    var p = QZ.pk[i] || {}, ok = q.kind === "mcq" ? p.picked === q.correct : isRight(parseNum(p.val == null ? "" : p.val, q.unit), q.ans);
+    if (qhas(i) && !p.rec) record(q.d, ok);
+    return { picked: p.picked, val: p.val, ok: ok };
+  });
 }
 function finishQuiz(){
-  var sc = QZ.ans.filter(function(a){ return a.ok; }).length; QZ.stage = "result"; QZ.score = sc; dropRun(); track(QZ.exam ? "exam-done" : "quiz-done", QZ.exam ? "Exam finished" : "Quiz finished", true); QZ.secs = Math.round((Date.now() - QZ.t0) / 1000);
+  grade(); var sc = QZ.ans.filter(function(a){ return a.ok; }).length; QZ.stage = "result"; QZ.score = sc; dropRun(); track(QZ.exam ? "exam-done" : "quiz-done", QZ.exam ? "Exam finished" : "Quiz finished", true); QZ.secs = Math.round((Date.now() - QZ.t0) / 1000);
   if (QZ.lim) QZ.secs = Math.min(QZ.secs, QZ.lim);
   var rec = { ch: QZ.ch, topic: QZ.topic, score: sc, total: QZ.qs.length, date: today() }; if (QZ.exam) rec.chs = QZ.chs; STORE.quizzes.push(rec); saveStore();
   render();
 }
 function examExpire(){
   if (!QZ || QZ.stage !== "run") return;
-  submitCur(); while (QZ.i < QZ.qs.length){ QZ.ans.push({ picked: null, val: null, ok: false }); QZ.i++; }
   QZ.timeUp = true; finishQuiz();
 }
 // a running quiz is kept on the device, so a refresh, the back button or a closed tab does not lose it
@@ -572,7 +634,7 @@ var RUNKEY = "circuithub-run";
 function saveRun(){
   try {
     if (!QZ || QZ.stage !== "run"){ localStorage.removeItem(RUNKEY); return; }
-    var o = {}; for (var k in QZ) if (k !== "qs" && k !== "cur") o[k] = QZ[k];
+    var o = {}; for (var k in QZ) if (k !== "qs") o[k] = QZ[k];
     o.qs = QZ.qs.map(function(q){ var c = {}; for (var j in q) if (j !== "d") c[j] = q[j]; c.id = q.d.id; c.c = q.d.ch; return c; });
     localStorage.setItem(RUNKEY, JSON.stringify(o));
   } catch (e) {}
@@ -583,6 +645,7 @@ function savedRun(){
     var o = JSON.parse(localStorage.getItem(RUNKEY) || "null"); if (!o || o.stage !== "run" || !o.qs || o.i >= o.qs.length) return null;
     var age = (Date.now() - o.t0) / 1000; if (age > 86400 || (o.lim && age >= o.lim)){ dropRun(); return null; }
     for (var i = 0; i < o.qs.length; i++){ var q = o.qs[i], d = (POOL[q.c] || []).filter(function(x){ return x.id === q.id; })[0]; if (!d){ dropRun(); return null; } q.d = d; }
+    if (!o.pk) o.pk = (o.ans || []).map(function(a){ return { picked: a.picked, val: a.val, rec: 1 }; }); // saved by a version before 1.22
     return o;
   } catch (e) { return null; }
 }
@@ -590,12 +653,7 @@ function runCard(){
   var o = savedRun(); if (!o) return "";
   return '<section class="card runcard"><h2 class="sh">Unfinished ' + (o.exam ? "exam" : "quiz") + "</h2><p>Question " + (o.i + 1) + " of " + o.qs.length + (o.lim ? ". The timer is still running." : ".") + '</p><div class="row"><button class="btn" data-a="resumeq">Continue</button><button class="btn ghost" data-a="dropq">Discard</button></div></section>';
 }
-function qnext(){
-  var cq = QZ.qs[QZ.i], ci = $("numIn");
-  if (cq.kind === "num" && ci && ci.value.trim() && !isFinite(parseNum(ci.value, cq.unit))){ numWarn(); return; }
-  submitCur(); saveRun();
-  if (QZ.i >= QZ.qs.length) finishQuiz(); else render();
-}
+function qnext(){ if (!keepNum()) return; if (QZ.i === QZ.qs.length - 1) askFinish(); else qgo(QZ.i + 1); }
 function examBreakdown(){
   if (!QZ.exam) return "";
   var rows = QZ.chs.map(function(c){
@@ -606,10 +664,23 @@ function examBreakdown(){
   return '<section class="card"><h2 class="sh">Result by chapter</h2>' + rows + "</section>";
 }
 function drawResult(){
-  var p = Math.round(100 * QZ.score / QZ.qs.length), h = '<h1 class="ph">' + (QZ.fin ? "Final exam practice result" : QZ.exam ? "Exam result" : "Quiz result") + "</h1>" + (QZ.timeUp ? '<p class="mut">Time was up. Questions not reached count as unanswered.</p>' : "") + '<section class="card res"><div class="big">' + QZ.score + " / " + QZ.qs.length + "</div><div>" + p + "% · " + Math.floor(QZ.secs / 60) + " min " + (QZ.secs % 60) + ' s</div>' + bar(p, p >= 80 ? "ok" : p < 50 ? "low" : "") + '<div class="row"><button class="btn" data-a="againquiz">' + (QZ.exam ? "New exam" : "New quiz") + '</button><button class="btn ghost" data-a="go" data-v="dash">Dashboard</button></div></section>' + examBreakdown() + '<h2 class="sh">Review</h2>';
+  var p = Math.round(100 * QZ.score / QZ.qs.length), h = '<h1 class="ph">' + (QZ.fin ? "Final exam practice result" : QZ.exam ? "Exam result" : "Quiz result") + "</h1>" + (QZ.timeUp ? '<p class="mut">Time was up. Questions with no answer count as wrong.</p>' : "") + '<section class="card res"><div class="big">' + QZ.score + " / " + QZ.qs.length + "</div><div>" + p + "% · " + Math.floor(QZ.secs / 60) + " min " + (QZ.secs % 60) + ' s</div>' + bar(p, p >= 80 ? "ok" : p < 50 ? "low" : "") + '<div class="row"><button class="btn" data-a="againquiz">' + (QZ.exam ? "New exam" : "New quiz") + '</button><button class="btn ghost" data-a="go" data-v="dash">Dashboard</button></div></section>' + examBreakdown() + '<h2 class="sh">Review</h2>';
   h += QZ.qs.map(function(q, i){ var a = QZ.ans[i], right = q.kind === "mcq" ? q.opts[q.correct] : nn(q.ans) + " " + q.unit, mine = q.kind === "mcq" ? (a.picked == null ? "no answer" : q.opts[a.picked]) : (a.val || "no answer");
     return '<section class="card rv ' + (a.ok ? "good" : "bad") + '"><div class="qmeta"><span class="chip">' + (a.ok ? "Correct" : "Wrong") + '</span><span class="chip alt">' + (QZ.exam ? chL(q.d.ch) + " · " : "") + q.d.topic + '</span></div><div class="qtext2">' + (i + 1) + ". " + esc2(q.text) + "</div>" + (q.fig && !a.ok ? fig(q.fig) : "") + '<p><b>Your answer:</b> ' + esc2(mine) + "</p>" + (a.ok ? "" : "<p><b>Correct answer:</b> " + esc2(right) + "</p>") + stepsOf(q.kind === "mcq" ? q.why : q.sol, right) + srcLine(q) + "</section>"; }).join("");
   $("page").innerHTML = h;
+}
+
+// ---------- about and privacy ----------
+var COURSE = { code: "ME0212", name: "Electrical Circuits and Machines" };
+function pAbout(){
+  var q = 0, ex = 0, an = 0, le = 0; CHAPTER_IDS.forEach(function(c){ q += POOL[c].length; ex += (EXAMPLES[c] || []).length; an += (SIMS[c] || []).length; le += LESSONS[c].length; });
+  $("page").innerHTML = '<h1 class="ph">About Circuit Hub</h1><section class="card about"><p>Circuit Hub is a study reference for the course <b>' + COURSE.code + " " + COURSE.name + '</b> at the German Jordanian University. It helps you to read a topic, see it move, follow solved examples and test yourself.</p><div class="stats">' + stat(CHAPTER_IDS.length, "Chapters") + stat(le, "Topics") + stat(an, "Animations") + stat(ex, "Worked examples") + stat(q, "Questions") + "</div>" +
+    '<h2 class="sh">What is inside</h2><ul><li><b>Study:</b> a short lesson for every topic, with drawings, animations and worked examples.</li><li><b>Practice:</b> questions with the solution step by step. The numeric questions get new numbers every time.</li><li><b>Quiz and exam:</b> one topic, one chapter or several chapters, and a practice paper for the final exam.</li><li><b>Tools:</b> a scientific calculator, a formula sheet for every chapter and a 3D Motor Lab.</li></ul>' +
+    '<h2 class="sh">Sources</h2><ul><li>Meizhong Wang, Understandable Electric Circuits, IET, 2010 (the course textbook).</li><li>The ME0212 course slides and Introduction to Motors.pdf.</li></ul><p class="mut">Every lesson and answer names its source page or slide.</p>' +
+    '<h2 class="sh">Who made it</h2><p>Eng. Mohammad Alghweri, instructor of the course. To report a mistake, use "Report a problem" under a question or "Send feedback" at the bottom of the page.</p>' +
+    '<h2 class="sh">Use it without internet</h2><p>Open the site once with internet. After that it also opens without a connection on the same phone or computer. Sending feedback and joining the class list need internet.</p></section>' +
+    '<section class="card about" id="privacy"><h2 class="sh">Privacy</h2><ul><li><b>On your device only:</b> your answers and your progress, and your name and ID unless you choose to send them in one of the two ways below. "Reset all progress" on the My progress page deletes the answers and the progress.</li><li><b>Class list (your choice):</b> if you tick the box or press "Join the class list", your name and ID are sent to the instructor through Google Forms. Nothing else is sent. To leave the list, ask the instructor.</li><li><b>Feedback (your choice):</b> the feedback links open a Google Form. If you entered a name and an ID here, the form is filled in with them. You can delete them before you send.</li><li><b>Visit counts:</b> the site uses GoatCounter to count visits to its pages and a few buttons, such as the start of an exam. Your name, ID and answers are never part of it, and it sets no cookies.</li><li>There are no advertisements.</li></ul></section>';
+  addBack();
 }
 
 // ---------- progress ----------
@@ -669,7 +740,7 @@ document.addEventListener("click", function(e){
     if (confirm(REG_TEXT + "\n\nName: " + STORE.name + "\nID: " + STORE.sid)) regSend(STORE.name, STORE.sid).then(function(){ render(); });
   }
   else if (a === "editid"){ S.editId = true; go("dash"); }
-  else if (a === "opt"){ var i = +v; if (S.page === "quiz"){ QZ.cur = { picked: i }; document.querySelectorAll(".opt").forEach(function(o, k){ o.classList.toggle("pick", k === i); }); }
+  else if (a === "opt"){ var i = +v; if (S.page === "quiz"){ QZ.pk[QZ.i] = { picked: i }; saveRun(); document.querySelectorAll(".opt").forEach(function(o, k){ o.classList.toggle("pick", k === i); }); qmarks(); }
     else if (!PR.done){ var ok = i === PR.q.correct; PR.done = true; PR.res = { ok: ok, picked: i }; PR.ses.n++; if (ok) PR.ses.r++; record(PR.q.d, ok); drawQ(); } }
   else if (a === "check") check();
   else if (a === "reveal"){ PR.done = true; PR.res = { ok: true }; drawQ(); }
@@ -688,6 +759,11 @@ document.addEventListener("click", function(e){
   else if (a === "hidehelp"){ STORE.help = 0; saveStore(); render(); }
   else if (a === "sheet"){ go("sheet", v); }
   else if (a === "fx"){ fxToggle(); }
+  else if (a === "copylink"){ var lk = pageLink(); copyText(lk, function(){ b.textContent = "Link copied"; setTimeout(function(){ b.textContent = "Copy link"; }, 1800); }, function(){ prompt("Copy this link:", lk); }); }
+  else if (a === "privacy"){ if (S.page !== "about") go("about"); var pv = $("privacy"); if (pv) pv.scrollIntoView(); }
+  else if (a === "qprev") qgo(QZ.i - 1);
+  else if (a === "qjump") qgo(+v);
+  else if (a === "qfinish"){ if (keepNum()) askFinish(); }
   else if (a === "print"){ window.print(); }
   else if (a === "againquiz"){ QZ = null; render(); }
   else if (a === "copysum"){ var t = summaryText(); function done(){ $("sumMsg").textContent = "Copied."; } if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, function(){ $("sumMsg").textContent = "Copy is blocked here. Use Save as text file."; }); else $("sumMsg").textContent = "Copy is blocked here. Use Save as text file."; }
@@ -697,7 +773,7 @@ document.addEventListener("click", function(e){
     ln.href = url; ln.download = "circuit-hub-progress" + (STORE.sid ? "-" + String(STORE.sid).replace(/[^0-9A-Za-z-]/g, "") : "") + ".json"; document.body.appendChild(ln); ln.click(); ln.remove(); setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
     $("progMsg").textContent = "Progress file downloaded. Keep it safe."; }
   else if (a === "ldprog"){ $("progFile").click(); }
-  else if (a === "reset"){ if (confirm("Delete all your progress on this device?")){ STORE = { name: STORE.name, sid: STORE.sid, help: STORE.help, a: {}, t: {}, quizzes: [], days: [], seen: 0 }; saveStore(); render(); } }
+  else if (a === "reset"){ if (confirm("Delete all your progress on this device?")){ STORE = { name: STORE.name, sid: STORE.sid, help: STORE.help, welcomed: STORE.welcomed, joined: STORE.joined, a: {}, t: {}, quizzes: [], days: [], seen: 0 }; QZ = null; dropRun(); saveStore(); render(); } }
   else if (b.dataset.tool != null){ }
 });
 document.addEventListener("change", function(e){
@@ -711,9 +787,9 @@ document.addEventListener("change", function(e){
 // the Calculate tab buttons use data-tool
 document.addEventListener("click", function(e){ var b = e.target.closest("button"); if (b && b.dataset.tool != null && S.page === "study"){ CALC[S.ch] = +b.dataset.tool; rCalc(); } });
 loadStore();
-// The link circuithub-gju.com/#motor-lab (QR code on the motors slides) opens the Motor Lab tab
-var DEEP = /^#motor-?lab$/i.test(location.hash || "");
-function openDeep(){ if (!DEEP) return false; DEEP = false; S.ti = -1; S.view = "learn"; go("study", "M", "lab", true); return true; }
+// a link such as circuithub-gju.com/#ch6/the-capacitor or #motor-lab (QR codes on the slides) opens its page, also after the welcome page
+var DEEP = location.hash || "";
+function openDeep(){ if (!DEEP) return false; var h = DEEP; DEEP = ""; return route(h); }
 if (!(STORE.welcomed && openDeep())) render();
 
 // subscripts: turn R_TH into R with a subscript TH in every rendered page text

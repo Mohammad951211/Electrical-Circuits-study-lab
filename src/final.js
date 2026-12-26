@@ -38,8 +38,9 @@ var NONEQ = {
   "A 60 Hz three-phase supply has phases whose peaks are separated in time by": "1.39 ms",
   "How far apart are the windings of a three-phase generator?": "45°"
 };
-// questions that ask the same thing: only one of a group appears in a paper
+// questions that ask the same thing: only one of a group appears in a quiz, an exam or a final paper
 var SAMEQ = {};
-[["mM-3", "mM-34"], ["mM-4", "mM-31"], ["mM-7", "mM-44"], ["mM-8", "mM-36"], ["mM-9", "mM-37"], ["mM-26", "mM-38"], ["mM-27", "mM-39"], ["mM-28", "mM-40"], ["mM-29", "mM-43"], ["mM-1", "mM-30"], ["mM-2", "mM-35"],
+[["m1-4", "m1-64"], ["m1-43", "m1-62"], ["m2-36", "m2-65"], ["m2-38", "m2-66"], ["m2-52", "m2-70"], ["m2-54", "m2-69", "m2-50"], ["m2-41", "m2-42"], ["m2-56", "m2-74"],
+ ["m3-33", "m3-46"], ["m4-1", "m4-66"], ["m4-8", "m4-65"], ["m4-14", "m4-62"], ["m4-58", "m4-68"], ["m5-2", "m5-26"], ["m5-3", "m5-27", "m5-31"], ["m5-13", "m5-33"], ["m9-13", "m9-57"], ["m11-2", "m11-32"],
  ["m6-3", "m6-45", "m6-49"], ["m6-5", "m6-46"], ["m6-7", "m6-50", "m6-44"], ["m6-19", "m6-51"],
- ["m11-2", "m11-32"], ["m11-4", "m11-33", "m11-31"], ["m11-22", "m11-40", "m11-38"], ["m11-25", "m11-43"], ["m8-11", "m8-12"]].forEach(function(g){ g.forEach(function(id){ SAMEQ[id] = g[0]; }); });
+ ["m11-4", "m11-33", "m11-31"], ["m11-22", "m11-40", "m11-38"], ["m11-25", "m11-43"], ["m8-11", "m8-12"]].forEach(function(g){ g.forEach(function(id){ SAMEQ[id] = g[0]; }); });
